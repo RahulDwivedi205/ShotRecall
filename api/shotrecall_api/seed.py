@@ -50,6 +50,7 @@ def seed(player: str = "P1", seed_value: int = 7, reset: bool = True) -> User:
 
         sessions: dict[str, PracticeSession] = {}
         counters: dict[tuple[str, str], int] = collections.defaultdict(int)
+        pending: list[tuple[Clip, synthetic.ClipMeta]] = []
         for m in mine:
             if m.session_id not in sessions:
                 s = PracticeSession(user_id=user.id, label=f"Net practice {m.session_index:02d}",
@@ -65,9 +66,12 @@ def seed(player: str = "P1", seed_value: int = 7, reset: bool = True) -> User:
             db.add(clip)
             db.flush()
             clip.pose_key = f"poses/{user.id}/{clip.id}.npz"
+            pending.append((clip, m))
+        db.commit()  # release the write lock before storage writes (database storage uses its own session)
+        for clip, m in pending:
             save_pose(storage, clip.pose_key, tracks[m.clip_id], m.fps, synthetic.ASPECT)
+        for clip, _ in pending:
             jobs.enqueue(db, clip)
-        db.commit()
         n = jobs.run_pending(db, limit=10_000)
         ready = db.scalars(select(Clip.status).where(Clip.user_id == user.id)).all()
         print(f"seeded {len(mine)} synthetic clips for {email} ({n} indexed): {collections.Counter(ready)}")

@@ -55,6 +55,9 @@ def delete_clip_data(db: Session, clip: Clip) -> None:
 @router.post("/sessions/{session_id}/clips")
 def create_clip(session_id: str, body: NewClip, user: User = Depends(current_user), db: Session = Depends(get_db)):
     s = owned_session(db, user, session_id)
+    if not get_settings().video_uploads:
+        raise HTTPException(503, "Video indexing isn't available on this hosted demo: it needs FFmpeg, MediaPipe and a "
+                                 "background worker. Run ShotRecall with Docker to upload your own clips.")
     limit = get_settings().max_upload_mb * 1024 * 1024
     if body.size_bytes > limit:
         raise HTTPException(413, f"Clips must be under {get_settings().max_upload_mb} MB. Trim it to the stroke.")

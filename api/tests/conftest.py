@@ -28,8 +28,9 @@ def client(_env):
         yield c
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture()
 def demo(client):
+    """Signs in fresh each test: other tests may re-seed the demo account."""
     r = client.post("/auth/demo")
     assert r.status_code == 200
     body = r.json()

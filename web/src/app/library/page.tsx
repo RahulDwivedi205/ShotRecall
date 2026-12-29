@@ -24,6 +24,11 @@ export default function Library() {
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ label: "", recorded_on: new Date().toISOString().slice(0, 10) });
   const [openUpload, setOpenUpload] = useState<string | null>(null);
+  const [uploads, setUploads] = useState(true);
+
+  useEffect(() => {
+    api<{ video_uploads: boolean }>("/health", { auth: false }).then((h) => setUploads(h.video_uploads)).catch(() => {});
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -91,6 +96,13 @@ export default function Library() {
           <button className="btn">Add session</button>
         </form>
       </div>
+      {!uploads && (
+        <p className="callout" style={{ marginTop: 20 }}>
+          <strong>Hosted demo.</strong> Search, comparisons, notes, review links and the pilot all work here. Indexing your
+          own videos needs FFmpeg, MediaPipe and a background worker, which serverless hosting can&apos;t run, so run
+          ShotRecall with Docker for that.
+        </p>
+      )}
       {indexing > 0 && (
         <div className="card" style={{ marginTop: 20 }}>
           <div className="row"><span>Indexing {indexing} of {total} clips…</span><span className="mono muted">pose extraction</span></div>
@@ -108,9 +120,11 @@ export default function Library() {
               <span className="mono muted" style={{ fontSize: 13 }}>{fmtDate(s.recorded_on)} · {s.camera_label} · {s.clips.length} clips</span>
             </div>
             <div className="btn-row">
-              <button className="btn ghost small" onClick={() => setOpenUpload(openUpload === s.id ? null : s.id)}>
-                {openUpload === s.id ? "Close" : "Upload clips"}
-              </button>
+              {uploads && (
+                <button className="btn ghost small" onClick={() => setOpenUpload(openUpload === s.id ? null : s.id)}>
+                  {openUpload === s.id ? "Close" : "Upload clips"}
+                </button>
+              )}
               <button className="btn danger small" onClick={() => removeSession(s)}>Delete session</button>
             </div>
           </div>

@@ -22,7 +22,9 @@ class EventIn(BaseModel):
 
 @router.get("/health")
 def health():
-    return {"ok": True}
+    """Liveness plus the features this deployment offers (the web app reads video_uploads)."""
+    s = get_settings()
+    return {"ok": True, "video_uploads": s.video_uploads, "storage": s.storage_backend}
 
 
 @router.get("/evaluation")

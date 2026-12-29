@@ -46,7 +46,7 @@ def _link(link: ReviewLink, token: str | None = None) -> dict:
     s = get_settings()
     return {
         "id": link.id,
-        "url": f"{s.web_origin}/r/{token}" if token else None,
+        "url": f"{s.web_origins[0]}/r/{token}" if token else None,
         "show_video": link.show_video,
         "expires_at": link.expires_at.isoformat(),
         "revoked": link.revoked_at is not None,

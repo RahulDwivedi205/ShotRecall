@@ -10,7 +10,16 @@ class Base(DeclarativeBase):
     pass
 
 
+def normalise_url(url: str) -> str:
+    """Hosted Postgres hands out postgres:// URLs; SQLAlchemy wants the psycopg driver named."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
 def make_engine(url: str):
+    url = normalise_url(url)
     if url.startswith("sqlite"):
         from pathlib import Path
 
@@ -18,6 +27,12 @@ def make_engine(url: str):
         if path and path != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         return create_engine(url, connect_args={"check_same_thread": False})
+    from .config import ON_VERCEL
+
+    if ON_VERCEL:  # each serverless instance is short-lived: don't hold connections open
+        from sqlalchemy.pool import NullPool
+
+        return create_engine(url, poolclass=NullPool)
     return create_engine(url, pool_pre_ping=True)
 
 
