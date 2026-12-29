@@ -95,9 +95,17 @@ The container image includes FFmpeg and MediaPipe. Real uploads are transcoded, 
 | Web app | <https://shotrecall-web.vercel.app> | `shotrecall-web` (root `web/`, Next.js) |
 | API | <https://shotrecall-api.vercel.app> | `shotrecall-api` (repo root, `vercel_app.py`, Python) |
 
-The API runs in **serverless mode**: Postgres on Neon (Vercel Marketplace, free plan) holds both the data and the pose tracks, because functions have no persistent disk. Indexing new videos needs FFmpeg, MediaPipe and a worker, which don't fit in a serverless function, so uploads are switched off there and the library says so. Everything else runs exactly as it does locally.
+The API runs in **serverless mode**: Postgres on Neon (Vercel Marketplace, free plan) holds the data and the pose tracks, because functions have no persistent disk.
 
-Environment variables: `SHOTRECALL_SECRET_KEY` (required: the API refuses to start on Vercel without it), `SHOTRECALL_WEB_ORIGIN`, `SHOTRECALL_PUBLIC_API_URL` and `DATABASE_URL` (set by the Neon integration) on the API project, and `NEXT_PUBLIC_API_URL` on the web project.
+**Uploads on the hosted site** work without a worker. The browser runs MediaPipe itself (`web/src/lib/extractPose.ts`: the same lite model and 13 joints as the server path), the video goes straight from the browser into a private Vercel Blob store, and the API receives only the pose track and indexes it at once. Playback links are signed by the API and checked by the web app, which redirects to a Blob URL that expires after 10 minutes. Deleting a clip deletes its video. On two public match clips, browser and server poses differed by a median of 0.2% of the frame height. The shared demo account can't upload, because every visitor sees it.
+
+| | Local / Docker | Vercel |
+|---|---|---|
+| Who reads the poses | worker (Python MediaPipe) | the uploader's browser (MediaPipe web) |
+| Where videos live | `data/storage` | private Vercel Blob store `shotrecall-videos` |
+| Setting | `SHOTRECALL_UPLOAD_MODE=server` | `SHOTRECALL_UPLOAD_MODE=browser` (default on Vercel) |
+
+Environment variables: `SHOTRECALL_SECRET_KEY` (required, and the **same value on both projects**: the web app checks the API's upload and playback signatures with it), `SHOTRECALL_WEB_ORIGIN`, `SHOTRECALL_PUBLIC_API_URL` and `DATABASE_URL` (set by the Neon integration) on the API project; `NEXT_PUBLIC_API_URL` and `BLOB_READ_WRITE_TOKEN` (set by the Blob store) on the web project.
 
 ```bash
 npx vercel deploy --prod                 # API, from the repository root
@@ -117,7 +125,7 @@ python -m shotrecall_ml.cli eval                           # full protocol -> do
 ## Tests
 
 ```bash
-pytest -q ml/tests api/tests    # 46 tests: normalisation, DTW, events, search, uploads, links, deletion, retraining, pilot
+pytest -q ml/tests api/tests    # 49 tests: normalisation, DTW, events, search, uploads, links, deletion, retraining, pilot
 cd web && npm run build         # type-check and build
 ```
 
