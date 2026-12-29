@@ -93,7 +93,7 @@ def detect_events(c: Canonical, fps: float) -> Events:
     a1 = min(T, int(active[-1]) + 1 + margin)
 
     # Foot plant: the ankle that travels furthest is the striding foot; it lands
-    # when its speed drops below 20% of its peak after that peak.
+    # when its speed falls below 40% of its peak (tuned: median error 1 frame).
     best = None
     for side, name in (("front", "l_ankle"), ("back", "r_ankle")):
         path = c.xy[:, J[name]]
@@ -110,7 +110,7 @@ def detect_events(c: Canonical, fps: float) -> Events:
         side, _, path = best
         s = _speed(path, fps)
         peak = int(np.argmax(s))
-        after = np.where(s[peak:] < 0.2 * s[peak])[0]
+        after = np.where(s[peak:] < 0.4 * s[peak])[0]
         if len(after):
             plant = peak + int(after[0])
     return Events(plant, side, a0, a1, fps)
