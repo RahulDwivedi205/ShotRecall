@@ -10,7 +10,7 @@ The brief (ShotRecall project proposal, 30 Dec 2026) was the starting point. The
 | 2 | **Handedness and camera-side normalisation.** Left-handers are mirrored and their sides swapped so `l_*` always means the front side. | A left-hander's cover drive is the mirror image of a right-hander's. The brief didn't cover this. |
 | 3 | **Automatic foot-plant detection with manual correction.** | Synced playback needs a plant frame on every clip, not just the labelled ones. Hand-marking doesn't scale. |
 | 4 | **Pose-quality gate at upload** with a fix-it message ("front wrist hidden in 40% of frames. Film side-on…"). | The brief's own evidence: reviewers struggled when the camera angle hid key details. Bad clips are rejected openly instead of silently giving bad matches. |
-| 5 | **"Not relevant" and "Useful" become training pairs** for the ranker. | The brief's method C needs labelled pairs, including confusing same-stroke pairs. User feedback provides exactly those. |
+| 5 | **"Not relevant" and "Useful" become training pairs** for the ranker (`python -m shotrecall_api.train`). It is kept only if its held-out AUC on feedback beats method B's, using grouped cross-validation over query clips. | The brief's method C needs labelled pairs, including confusing same-stroke pairs. User feedback provides exactly those. |
 | 6 | **Postgres as the job queue** (`FOR UPDATE SKIP LOCKED`) instead of Redis. Uploads are identified by their SHA-256 hash. | One less service. Retries are safe, and a duplicate upload maps to the existing clip. |
 | 7 | **HMAC-signed upload and media URLs** behind a storage interface. | Private by default and works locally without a cloud account. S3/R2 is a drop-in. |
 | 8 | **Review links show skeletons only by default.** Only a hash of the token is stored. | More private: a coach sees the movement, not the person's face. Lighter on a phone. |
@@ -27,7 +27,7 @@ The brief (ShotRecall project proposal, 30 Dec 2026) was the starting point. The
 
 * **The bat is not tracked.** MediaPipe finds body joints. The wrist path stands in for the bat swing.
 * The coach labels on synthetic data are a stand-in rule (same stroke, like-for-like outcome, stride within 0.15 torso lengths). Real coach labels come from the pilot.
-* Time-to-find-three-clips needs the timed user test. The app records `search_opened` and `comparison_opened` events for it.
+* Time to find three clips needs the timed user test. The **pilot page** (`/pilot`) times each player's usual way against ShotRecall, alternates which comes first, tracks the 7-day return and applies the 3-of-5 decision rule. The app also measures search-to-third-comparison time from its own events.
 
 ## Timeline
 

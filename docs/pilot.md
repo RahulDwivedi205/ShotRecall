@@ -9,10 +9,14 @@ Test the search idea before training a model (from the brief).
 
 **Decision rule.** If fewer than three of five players return with new footage, interview them before adding features.
 
+## Running it in the app
+
+Open **Pilot** in the web app. Add each teammate. The page tells you which method they start with (the order alternates) and gives each method a stopwatch: stop it when the player has three comparable clips. Tick *Changed what they'd practise* when it did, and record whether they returned within 7 days. The summary shows both medians, the speed-up and the decision rule.
+
 ## Measuring time in the app
 
 The web app records `search_opened` (with a timestamp) and `comparison_opened` events in `usage_events`.
-Time to three clips = the time from `search_opened` to the third `comparison_opened` for the same query.
+Time to three clips = the time from a `search_opened` to the third `comparison_opened` for the same query. A new search restarts the clock. `/pilot` reports the median. The SQL below does the same by hand on Postgres.
 
 ```sql
 with s as (select user_id, payload->>'query' q, min(created_at) t0 from usage_events where kind='search_opened' group by 1,2),
