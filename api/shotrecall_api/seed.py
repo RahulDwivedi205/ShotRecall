@@ -14,7 +14,7 @@ from sqlalchemy import select
 from . import jobs
 from .config import get_settings
 from .db import SessionLocal, init_db
-from .models import Clip, PracticeSession, User
+from .models import Clip, PilotParticipant, PracticeSession, UsageEvent, User
 from .routers.clips import delete_clip_data
 from .security import hash_password
 from .storage import get_storage, save_pose
@@ -33,6 +33,10 @@ def seed(player: str = "P1", seed_value: int = 7, reset: bool = True) -> User:
         email = get_settings().demo_email
         user = db.scalar(select(User).where(User.email == email))
         if user and reset:
+            # A clean demo: no leftover usage events or pilot records from earlier visits.
+            for model in (UsageEvent, PilotParticipant):
+                for row in db.scalars(select(model).where(model.user_id == user.id)):
+                    db.delete(row)
             for s in db.scalars(select(PracticeSession).where(PracticeSession.user_id == user.id)):
                 for c in list(s.clips):
                     delete_clip_data(db, c)
