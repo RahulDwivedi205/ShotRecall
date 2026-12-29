@@ -57,10 +57,16 @@ def read_token(token: str) -> str | None:
     return data["sub"] if data.get("exp", 0) > time.time() else None
 
 
+def sign(path: str, ttl: int, purpose: str = "media") -> tuple[int, str]:
+    """(exp, sig) for ``path``. The web app checks these with the same secret (web/src/lib/signing.ts)."""
+    exp = int(time.time()) + ttl
+    return exp, _sign(f"{path}|{exp}".encode(), purpose)
+
+
 def sign_path(path: str, ttl: int, purpose: str = "media") -> str:
     """Return ``path?exp=..&sig=..`` valid for ``ttl`` seconds."""
-    exp = int(time.time()) + ttl
-    return f"{path}?exp={exp}&sig={_sign(f'{path}|{exp}'.encode(), purpose)}"
+    exp, sig = sign(path, ttl, purpose)
+    return f"{path}?exp={exp}&sig={sig}"
 
 
 def check_signed(path: str, exp: int, sig: str, purpose: str = "media") -> bool:

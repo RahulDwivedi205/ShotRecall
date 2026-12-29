@@ -101,6 +101,42 @@ class DatabaseStorage:
                 db.commit()
 
 
+BLOB_PREFIX = "blob/"
+
+
+def is_blob_key(key: str | None) -> bool:
+    """Videos uploaded straight from the browser to Vercel Blob (browser upload mode)."""
+    return bool(key) and key.startswith(BLOB_PREFIX)
+
+
+def delete_blob(key: str) -> None:
+    """Ask the web app, which holds the Blob credentials, to delete a video. Best effort."""
+    import json
+    import logging
+    import urllib.request
+
+    from .security import sign
+
+    pathname = key[len(BLOB_PREFIX):]
+    exp, sig = sign(f"/blob/delete/{pathname}", 300, "delete")
+    req = urllib.request.Request(
+        get_settings().web_origins[0] + "/blob/delete", method="POST",
+        data=json.dumps({"pathname": pathname, "exp": exp, "sig": sig}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        urllib.request.urlopen(req, timeout=10).close()  # noqa: S310 - our own web origin
+    except OSError as e:
+        logging.getLogger(__name__).warning("could not delete %s from Blob: %s", key, e)
+
+
+def delete_file(storage, key: str | None) -> None:
+    if is_blob_key(key):
+        delete_blob(key)
+    else:
+        storage.delete(key)
+
+
 def get_storage() -> LocalStorage | DatabaseStorage:
     s = get_settings()
     if s.storage_backend == "database":

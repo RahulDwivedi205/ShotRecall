@@ -7,7 +7,7 @@ from shotrecall_ml.skeleton import BONES, JOINTS
 from .config import get_settings
 from .models import Clip, Comparison, Note, PracticeSession, User
 from .security import sign_path
-from .storage import get_storage, load_pose
+from .storage import get_storage, is_blob_key, load_pose
 
 
 def user(u: User) -> dict:
@@ -16,6 +16,14 @@ def user(u: User) -> dict:
 
 
 def media_url(key: str | None) -> str | None:
+    if is_blob_key(key):
+        # The web app checks the signature and redirects to a short-lived Blob URL.
+        s = get_settings()
+        return s.web_origins[0] + sign_path(f"/media/{key}", s.media_url_ttl_seconds)
+    return _api_media_url(key)
+
+
+def _api_media_url(key: str | None) -> str | None:
     if not key:
         return None
     s = get_settings()

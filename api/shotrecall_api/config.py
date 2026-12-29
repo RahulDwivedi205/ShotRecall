@@ -26,8 +26,11 @@ class Settings(BaseSettings):
     # such as Vercel have no persistent disk).
     storage_backend: str = "database" if ON_VERCEL else "local"
     storage_dir: Path = ROOT / "data" / "storage"
-    # Real-video indexing needs FFmpeg + MediaPipe and a worker: off on serverless hosts.
-    video_uploads: bool = not ON_VERCEL
+    video_uploads: bool = True
+    # "server": the API stores the video and a worker runs MediaPipe (local, Docker).
+    # "browser": the browser runs MediaPipe and sends the pose track; the video goes
+    # straight to private Vercel Blob storage (serverless hosting).
+    upload_mode: str = "browser" if ON_VERCEL else "server"
     secret_key: str = DEV_SECRET
     public_api_url: str = "http://localhost:8000"
     web_origin: str = "http://localhost:3000"  # comma-separated; the first one builds review links

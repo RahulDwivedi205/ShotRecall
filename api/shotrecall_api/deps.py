@@ -40,4 +40,5 @@ def owned_comparison(db: Session, user: User, comparison_id: str) -> Comparison:
 def forbid_on_demo(user: User) -> None:
     """The demo account is shared by every visitor: nobody may break it for the next one."""
     if user.email == get_settings().demo_email:
-        raise HTTPException(403, "The shared demo account can't delete clips or change its settings. Create your own account to try that.")
+        raise HTTPException(403, "The shared demo account can't upload or delete clips or change its settings. "
+                                 "Create your own account to try that.")

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from . import index, pose
 from .config import get_settings
 from .models import Clip, User
-from .storage import get_storage, load_pose, save_pose
+from .storage import get_storage, is_blob_key, load_pose, save_pose
 
 
 def index_clip(db: Session, clip: Clip) -> None:
@@ -21,6 +21,10 @@ def index_clip(db: Session, clip: Clip) -> None:
         # Seeded synthetic clips arrive with a pose track and no video.
         track, fps, aspect = load_pose(storage, clip.pose_key)
         version = f"synthetic/shotrecall-ml-{ml_version}"
+    elif is_blob_key(clip.video_key):
+        # Browser upload mode: the browser ran MediaPipe and sent the track.
+        track, fps, aspect = load_pose(storage, clip.pose_key)
+        version = clip.model_version or f"browser/shotrecall-ml-{ml_version}"
     else:
         src = storage.path(clip.video_key)
         playback_key = f"videos/{clip.user_id}/{clip.id}/playback.mp4"

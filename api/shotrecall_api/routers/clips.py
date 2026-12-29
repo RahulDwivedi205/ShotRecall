@@ -1,18 +1,22 @@
 import hashlib
 from pathlib import PurePosixPath
 
+import numpy as np
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from .. import index, jobs, serialize
+from shotrecall_ml import __version__ as ml_version
+from shotrecall_ml.skeleton import JOINTS
+
+from .. import index, jobs, pipeline, serialize
 from ..config import get_settings
 from ..db import get_db
 from ..deps import current_user, forbid_on_demo, owned_clip, owned_session
 from ..models import Clip, Comparison, Feedback, Job, PracticeSession, User
-from ..security import check_signed, sign_path
-from ..storage import get_storage
+from ..security import check_signed, sign, sign_path
+from ..storage import BLOB_PREFIX, delete_file, get_storage, is_blob_key, save_pose
 
 router = APIRouter(tags=["clips"])
 
@@ -28,6 +32,18 @@ class NewClip(BaseModel):
     stroke_tag: str | None = Field(default=None, pattern="^(drive|pull|defence|other)$")
 
 
+MAX_POSE_FRAMES = 2400  # 40 s at 60 fps; a stroke clip is a few seconds
+
+
+class PoseUpload(BaseModel):
+    """A pose track the browser extracted with MediaPipe (browser upload mode)."""
+
+    fps: float = Field(gt=1, le=240)
+    aspect: float = Field(gt=0.2, lt=5)
+    frames: list[list[list[float]]] = Field(min_length=5, max_length=MAX_POSE_FRAMES)
+    model: str = Field(default="mediapipe-web", max_length=80, pattern=r"^[\w.\-/]+$")
+
+
 class ClipUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=160)
     stroke_tag: str | None = Field(default=None, pattern="^(drive|pull|defence|other)$")
@@ -40,7 +56,7 @@ def delete_clip_data(db: Session, clip: Clip) -> None:
     storage = get_storage()
     for key in {clip.video_key, clip.playback_key, clip.pose_key}:
         if key and not clip.synthetic:
-            storage.delete(key)
+            delete_file(storage, key)
     if clip.synthetic:
         storage.delete(clip.pose_key)
     for model in (Feedback, Comparison):
@@ -55,6 +71,7 @@ def delete_clip_data(db: Session, clip: Clip) -> None:
 @router.post("/sessions/{session_id}/clips")
 def create_clip(session_id: str, body: NewClip, user: User = Depends(current_user), db: Session = Depends(get_db)):
     s = owned_session(db, user, session_id)
+    forbid_on_demo(user)  # every visitor shares the demo: their videos would be visible to all
     if not get_settings().video_uploads:
         raise HTTPException(503, "Video indexing isn't available on this hosted demo: it needs FFmpeg, MediaPipe and a "
                                  "background worker. Run ShotRecall with Docker to upload your own clips.")
@@ -73,11 +90,51 @@ def create_clip(session_id: str, body: NewClip, user: User = Depends(current_use
     clip.title, clip.size_bytes, clip.stroke_tag = body.title.strip(), body.size_bytes, body.stroke_tag
     db.add(clip)
     db.flush()
+    settings = get_settings()
+    if settings.upload_mode == "browser":
+        # The browser reads the poses itself and puts the video straight into Blob storage
+        # through the web app, which checks this signature before handing out an upload token.
+        pathname = f"videos/{user.id}/{clip.id}/original{suffix}"
+        clip.video_key = BLOB_PREFIX + pathname
+        db.commit()
+        exp, sig = sign(f"/blob/upload/{pathname}", settings.upload_url_ttl_seconds, "upload")
+        return {"clip": serialize.clip(clip, s), "duplicate": False, "upload_url": None,
+                "blob_upload": {"pathname": pathname, "exp": exp, "sig": sig,
+                                "max_bytes": settings.max_upload_mb * 1024 * 1024}}
     clip.video_key = f"videos/{user.id}/{clip.id}/original{suffix}"
     db.commit()
-    settings = get_settings()
     url = settings.public_api_url + sign_path(f"/uploads/{clip.id}", settings.upload_url_ttl_seconds, "upload")
     return {"clip": serialize.clip(clip, s), "duplicate": False, "upload_url": url}
+
+
+@router.post("/clips/{clip_id}/pose")
+def upload_pose(clip_id: str, body: PoseUpload, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Browser upload mode: store the browser's pose track, then index it like any other clip."""
+    clip = owned_clip(db, user, clip_id)
+    if not is_blob_key(clip.video_key):
+        raise HTTPException(409, "This clip is indexed on the server, not in the browser.")
+    if clip.status != "pending_upload":
+        raise HTTPException(409, "This clip is already indexed.")
+    joints = len(JOINTS)
+    if any(len(f) != joints or any(len(j) != 3 for j in f) for f in body.frames):
+        raise HTTPException(422, f"Each frame needs {joints} joints of (x, y, visibility).")
+    track = np.asarray(body.frames, dtype=np.float32)
+    if not np.isfinite(track).all():
+        raise HTTPException(422, "The pose track contains invalid numbers.")
+
+    clip.pose_key = f"poses/{user.id}/{clip.id}.npz"
+    save_pose(get_storage(), clip.pose_key, track, body.fps, body.aspect)
+    clip.playback_key = clip.video_key
+    clip.model_version = f"{body.model}/shotrecall-ml-{ml_version}"
+    try:
+        pipeline.index_clip(db, clip)
+    except Exception as e:  # noqa: BLE001 - report, don't 500
+        db.rollback()
+        clip = db.get(Clip, clip_id)
+        clip.status, clip.error = "failed", f"Indexing failed: {e}"
+        db.commit()
+    db.refresh(clip)
+    return serialize.clip(clip)
 
 
 @router.put("/uploads/{clip_id}")

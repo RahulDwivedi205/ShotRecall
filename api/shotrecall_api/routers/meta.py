@@ -24,7 +24,7 @@ class EventIn(BaseModel):
 def health():
     """Liveness plus the features this deployment offers (the web app reads video_uploads)."""
     s = get_settings()
-    return {"ok": True, "video_uploads": s.video_uploads, "storage": s.storage_backend}
+    return {"ok": True, "video_uploads": s.video_uploads, "upload_mode": s.upload_mode, "storage": s.storage_backend}
 
 
 @router.get("/evaluation")

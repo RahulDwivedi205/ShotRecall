@@ -52,3 +52,57 @@ def test_search_works_with_poses_stored_in_the_database(client, monkeypatch):
     monkeypatch.setattr(get_settings(), "storage_backend", "local")
     seed()
     index._cache.clear()
+
+
+def _browser_user(client):
+    r = client.post("/auth/signup", json={"email": "browser@example.com", "name": "B", "password": "longenough1"})
+    if r.status_code != 200:
+        r = client.post("/auth/login", json={"email": "browser@example.com", "password": "longenough1"})
+    h = {"Authorization": f"Bearer {r.json()['token']}"}
+    sid = client.post("/sessions", headers=h, json={"label": "Nets", "recorded_on": "2026-12-30"}).json()["id"]
+    return h, sid
+
+
+def test_browser_upload_mode_indexes_the_pose_track_the_browser_sends(client, demo, monkeypatch):
+    from shotrecall_api.security import check_signed
+
+    monkeypatch.setattr(get_settings(), "upload_mode", "browser")
+    track = client.get(f"/clips/{demo['featured']}/pose", headers=demo["headers"]).json()
+    h, sid = _browser_user(client)
+
+    r = client.post(f"/sessions/{sid}/clips", headers=h,
+                    json={"title": "Phone drive", "sha256": "c" * 64, "size_bytes": 10_000, "filename": "drive.MOV"}).json()
+    up = r["blob_upload"]
+    assert r["upload_url"] is None and up["pathname"].endswith("/original.mov")
+    assert check_signed(f"/blob/upload/{up['pathname']}", up["exp"], up["sig"], "upload")
+    assert not check_signed(f"/blob/upload/{up['pathname']}x", up["exp"], up["sig"], "upload")
+
+    cid = r["clip"]["id"]
+    bad = client.post(f"/clips/{cid}/pose", headers=h, json={"fps": 30, "aspect": 1.7, "frames": [[[0, 0, 1]]] * 10})
+    assert bad.status_code == 422
+
+    clip = client.post(f"/clips/{cid}/pose", headers=h, json={
+        "fps": track["fps"], "aspect": track["aspect"], "frames": track["frames"], "model": "mediapipe-web-1.5.0/lite"})
+    body = clip.json()
+    assert body["status"] == "ready", body
+    assert body["video_url"].startswith(get_settings().web_origins[0] + "/media/blob/videos/")
+    assert client.post(f"/clips/{cid}/pose", headers=h, json={
+        "fps": 30, "aspect": 1.7, "frames": track["frames"]}).status_code == 409  # only once
+
+    # it is searchable like any other clip
+    assert client.get(f"/clips/{cid}/similar", headers=h).status_code == 200
+
+    deleted = []
+    monkeypatch.setattr("shotrecall_api.storage.delete_blob", deleted.append)
+    assert client.delete(f"/clips/{cid}", headers=h).status_code == 204
+    assert deleted == [f"blob/{up['pathname']}"]
+
+
+def test_unusable_browser_poses_are_rejected_with_advice(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "upload_mode", "browser")
+    h, sid = _browser_user(client)
+    r = client.post(f"/sessions/{sid}/clips", headers=h,
+                    json={"title": "Nobody", "sha256": "d" * 64, "size_bytes": 10, "filename": "x.mp4"}).json()
+    empty = [[[0.0, 0.0, 0.0]] * 13] * 60  # MediaPipe found nobody
+    body = client.post(f"/clips/{r['clip']['id']}/pose", headers=h, json={"fps": 30, "aspect": 1.78, "frames": empty}).json()
+    assert body["status"] == "rejected" and body["error"]

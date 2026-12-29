@@ -57,4 +57,6 @@ def test_shared_demo_account_cannot_be_broken_by_visitors(client, demo):
     sid = client.get(f"/clips/{demo['featured']}", headers=h).json()["session"]["id"]
     assert client.delete(f"/sessions/{sid}", headers=h).status_code == 403
     assert client.patch("/auth/me", headers=h, json={"handedness": "L"}).status_code == 403
+    upload = {"title": "x", "sha256": "e" * 64, "size_bytes": 10, "filename": "x.mp4"}
+    assert client.post(f"/sessions/{sid}/clips", headers=h, json=upload).status_code == 403
     assert client.get(f"/clips/{demo['featured']}", headers=h).status_code == 200

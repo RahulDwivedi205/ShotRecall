@@ -100,11 +100,17 @@ export default function Library() {
           <button className="btn">Add session</button>
         </form>
       </div>
+      {user.demo && (
+        <p className="callout" style={{ marginTop: 20 }}>
+          <strong>This is the shared demo.</strong> Everyone who clicks &ldquo;Open the demo&rdquo; sees this library, so
+          uploads are off here. <a href="/login">Create your own account</a> to upload your own clips: the pose reading
+          happens in your browser and the videos stay private to you.
+        </p>
+      )}
       {!uploads && (
         <p className="callout" style={{ marginTop: 20 }}>
-          <strong>Hosted demo.</strong> Search, comparisons, notes, review links and the pilot all work here. Indexing your
-          own videos needs FFmpeg, MediaPipe and a background worker, which serverless hosting can&apos;t run, so run
-          ShotRecall with Docker for that.
+          <strong>Uploads are switched off on this server.</strong> Search, comparisons, notes, review links and the pilot
+          still work.
         </p>
       )}
       {indexing > 0 && (
@@ -124,7 +130,7 @@ export default function Library() {
               <span className="mono muted" style={{ fontSize: 13 }}>{fmtDate(s.recorded_on)} · {s.camera_label} · {s.clips.length} clips</span>
             </div>
             <div className="btn-row">
-              {uploads && (
+              {uploads && !user.demo && (
                 <button className="btn ghost small" onClick={() => setOpenUpload(openUpload === s.id ? null : s.id)}>
                   {openUpload === s.id ? "Close" : "Upload clips"}
                 </button>
