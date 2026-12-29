@@ -1,0 +1,132 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { PosePreview } from "@/components/PosePreview";
+import { StatusPill } from "@/components/StatusPill";
+import { Uploader } from "@/components/Uploader";
+import { api } from "@/lib/api";
+import { useRequireAuth } from "@/lib/useAuth";
+import type { Clip, Session } from "@/lib/types";
+
+type SessionDetail = Session & { clips: Clip[] };
+
+function fmtDate(iso: string) {
+  return new Date(iso + "T00:00:00").toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
+}
+
+export default function Library() {
+  const user = useRequireAuth();
+  const [sessions, setSessions] = useState<SessionDetail[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState({ label: "", recorded_on: new Date().toISOString().slice(0, 10) });
+  const [openUpload, setOpenUpload] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const list = await api<Session[]>("/sessions");
+      setSessions(await Promise.all(list.map((s) => api<SessionDetail>(`/sessions/${s.id}`))));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, []);
+
+  useEffect(() => { if (user) load(); }, [user, load]);
+
+  // Poll while anything is still being indexed.
+  const busy = sessions?.some((s) => s.clips.some((c) => ["queued", "processing", "pending_upload"].includes(c.status)));
+  useEffect(() => {
+    if (!busy) return;
+    const t = setInterval(load, 2000);
+    return () => clearInterval(t);
+  }, [busy, load]);
+
+  async function createSession(e: React.FormEvent) {
+    e.preventDefault();
+    const s = await api<Session>("/sessions", { method: "POST", body: JSON.stringify(form) });
+    setForm({ ...form, label: "" });
+    setOpenUpload(s.id);
+    load();
+  }
+
+  async function remove(clip: Clip) {
+    if (!confirm(`Delete "${clip.title}" and everything derived from it?`)) return;
+    await api(`/clips/${clip.id}`, { method: "DELETE" });
+    load();
+  }
+
+  async function retry(clip: Clip) {
+    await api(`/clips/${clip.id}/retry`, { method: "POST" });
+    load();
+  }
+
+  if (!user) return null;
+  const total = sessions?.reduce((n, s) => n + s.clips.length, 0) ?? 0;
+  const indexing = sessions?.reduce((n, s) => n + s.clips.filter((c) => c.status === "queued" || c.status === "processing").length, 0) ?? 0;
+
+  return (
+    <main>
+      <div className="row">
+        <div>
+          <p className="kicker">{user.name} · {user.handedness === "L" ? "left" : "right"}-handed</p>
+          <h2 className="display">Your sessions</h2>
+        </div>
+        <form onSubmit={createSession} className="btn-row">
+          <input className="input" style={{ width: 220 }} placeholder="New session, e.g. Nets 04" value={form.label}
+            onChange={(e) => setForm({ ...form, label: e.target.value })} required />
+          <input className="input" style={{ width: 160 }} type="date" value={form.recorded_on}
+            onChange={(e) => setForm({ ...form, recorded_on: e.target.value })} required />
+          <button className="btn">Add session</button>
+        </form>
+      </div>
+      {indexing > 0 && (
+        <div className="card" style={{ marginTop: 20 }}>
+          <div className="row"><span>Indexing {indexing} of {total} clips…</span><span className="mono muted">pose extraction</span></div>
+          <div className="progress" style={{ marginTop: 8 }}><span style={{ width: `${(100 * (total - indexing)) / Math.max(total, 1)}%` }} /></div>
+        </div>
+      )}
+      {error && <p className="error">{error}</p>}
+      {sessions?.length === 0 && <p className="muted section">No sessions yet. Add one, then upload clips.</p>}
+
+      {sessions?.map((s) => (
+        <section key={s.id} className="section">
+          <div className="row" style={{ marginBottom: 12 }}>
+            <div>
+              <h3 style={{ margin: 0 }}>{s.label}</h3>
+              <span className="mono muted" style={{ fontSize: 13 }}>{fmtDate(s.recorded_on)} · {s.camera_label} · {s.clips.length} clips</span>
+            </div>
+            <button className="btn ghost small" onClick={() => setOpenUpload(openUpload === s.id ? null : s.id)}>
+              {openUpload === s.id ? "Close" : "Upload clips"}
+            </button>
+          </div>
+          {openUpload === s.id && <div style={{ marginBottom: 16 }}><Uploader sessionId={s.id} onDone={load} /></div>}
+          <div className="grid cols-5">
+            {s.clips.map((c) => (
+              <div key={c.id} className="result">
+                {c.status === "ready" ? (
+                  <Link href={`/clips/${c.id}`} className="thumb" title="Find the closest swings">
+                    <PosePreview clip={c} animate={false} />
+                  </Link>
+                ) : (
+                  <div className="thumb" style={{ aspectRatio: "1.2", display: "grid", placeItems: "center", color: "#cfe0da", padding: 12, fontSize: 13 }}>
+                    {c.error ?? "Waiting for pose extraction"}
+                  </div>
+                )}
+                <div className="row">
+                  <strong>{c.title}</strong>
+                  <StatusPill status={c.status} />
+                </div>
+                <div className="btn-row">
+                  {c.status === "ready" && <Link className="btn small" href={`/clips/${c.id}`}>Find similar</Link>}
+                  {(c.status === "failed" || c.status === "rejected") && <button className="btn ghost small" onClick={() => retry(c)}>Retry</button>}
+                  {c.synthetic && <span className="pill synthetic">synthetic</span>}
+                  <button className="btn ghost small" onClick={() => remove(c)} aria-label={`Delete ${c.title}`}>Delete</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </main>
+  );
+}
