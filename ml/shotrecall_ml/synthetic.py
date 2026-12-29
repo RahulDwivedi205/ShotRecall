@@ -25,7 +25,7 @@ from .skeleton import JOINTS, J
 FPS = 30.0
 ASPECT = 16 / 9
 STROKES = ("drive", "pull", "defence")
-COACH_STRIDE_TOLERANCE = 0.25  # torso lengths
+COACH_STRIDE_TOLERANCE = 0.15  # torso lengths
 
 Pose = dict[str, tuple[float, float]]
 
@@ -142,12 +142,14 @@ class Player:
 
 
 def coach_useful(a: ClipMeta, b: ClipMeta) -> bool:
-    """Proxy coach label: same stroke family and similar footwork.
+    """Proxy coach label: same stroke family, similar footwork, like-for-like outcome.
 
+    A mishit is most useful next to other mishits (the repeated-dismissal pattern).
     Stands in for a real coach's judgement on synthetic data only; never fed to a model
     as an input (it is a training target for method C and an evaluation label).
     """
-    return a.stroke == b.stroke and abs(a.stride - b.stride) <= COACH_STRIDE_TOLERANCE
+    return (a.stroke == b.stroke and a.mishit == b.mishit
+            and abs(a.stride - b.stride) <= COACH_STRIDE_TOLERANCE)
 
 
 def _keyframe_pose(stroke: str, idx: int, stride: float, backlift: float, mishit: bool) -> Pose:
@@ -215,7 +217,7 @@ def render_clip(
     frames = KEYFRAMES[stroke]
     times = np.array([t for t, _ in frames])
     poses = np.array([[_keyframe_pose(stroke, i, stride, backlift, mishit)[n] for n in JOINTS] for i in range(len(frames))])
-    poses = poses + rng.normal(0, 0.04, poses.shape) * (times[:, None, None] > 0)  # per-clip style jitter
+    poses = poses + rng.normal(0, 0.07, poses.shape) * (times[:, None, None] > 0)  # per-clip style jitter
 
     n_pre, n_stroke, n_post = int(pre_roll * FPS), int(duration * FPS), int(post_roll * FPS)
     u = np.linspace(0, 1, n_stroke) ** warp  # uneven tempo inside the stroke
@@ -247,7 +249,7 @@ def to_raw(
     raw = np.empty((T, len(JOINTS), 3))
     raw[:, :, 0] = cx + facing * xy[:, :, 0] * height
     raw[:, :, 1] = cy - xy[:, :, 1] * height
-    raw[:, :, :2] += rng.normal(0, 0.012 * height, (T, len(JOINTS), 2))  # landmark jitter
+    raw[:, :, :2] += rng.normal(0, 0.03 * height, (T, len(JOINTS), 2))  # landmark jitter
 
     vis = rng.uniform(0.80, 0.99, (T, len(JOINTS)))
     far = [J[n] for n in JOINTS if n.startswith("r_")]
@@ -296,7 +298,7 @@ def generate(seed: int = 7, players: int = 5, sessions: int = 3, per_stroke: int
             rng.shuffle(order)
             for k, stroke in enumerate(order):
                 mishit = bool(rng.random() < 0.15)
-                stride = pl.stride[stroke] + rng.normal(0, 0.12)
+                stride = pl.stride[stroke] + rng.normal(0, 0.2)
                 if mishit:
                     stride *= 0.6
                 stride = float(max(0.15, stride))
