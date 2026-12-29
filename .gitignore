@@ -12,3 +12,4 @@ web/next-env.d.ts
 .DS_Store
 ml/.cache/
 web/AGENTS.md
+*.tsbuildinfo
