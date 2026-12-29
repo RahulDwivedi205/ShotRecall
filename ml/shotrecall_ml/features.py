@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
 from .analysis import Events, Quality, assess_quality, detect_events
 from .normalize import Canonical, _quiet, canonicalize, hip_centred
+from .segment import main_segment
 from .skeleton import J, PATH_INDEX
 
 SEQ_LEN = 48
@@ -57,9 +58,14 @@ def _angle_series(xy: np.ndarray) -> np.ndarray:
 
 
 def extract_features(clip_id: str, track: np.ndarray, fps: float, handedness: str = "R") -> ClipFeatures:
-    c = canonicalize(track, handedness)
+    # Analyse only the part that shows the batter's stroke, then report frame numbers
+    # in the full clip so they still match the video.
+    seg = main_segment(track, fps)
+    c = canonicalize(track[seg.start:seg.end], handedness)
     q = assess_quality(c)
     ev = detect_events(c, fps)
+    if seg.trimmed:
+        q.segment = (seg.start, seg.end)
     window = slice(ev.active_start, ev.active_end)
 
     with _quiet():
@@ -71,4 +77,7 @@ def extract_features(clip_id: str, track: np.ndarray, fps: float, handedness: st
     path_visible = np.isfinite(path).all(axis=2)
 
     angles = _resample(_angle_series(c.xy[window]), SEQ_LEN)
+    if seg.start:
+        ev = replace(ev, active_start=ev.active_start + seg.start, active_end=ev.active_end + seg.start,
+                     plant_frame=None if ev.plant_frame is None else ev.plant_frame + seg.start)
     return ClipFeatures(clip_id, mean_pose, path, path_visible, angles, ev.active_seconds, q, ev, c)

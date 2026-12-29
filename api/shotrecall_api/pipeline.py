@@ -17,6 +17,7 @@ def index_clip(db: Session, clip: Clip) -> None:
     storage = get_storage()
     settings = get_settings()
     user = db.get(User, clip.user_id)
+    freeze = ((clip.quality or {}).get("capture") or {}).get("freeze")  # kept across re-indexing
 
     if clip.synthetic:
         # Seeded synthetic clips arrive with a pose track and no video.
@@ -35,14 +36,14 @@ def index_clip(db: Session, clip: Clip) -> None:
         else:
             clip.playback_key = clip.video_key
             video = src
-        track, fps, aspect = pose.extract(video, pose.ensure_model(settings.model_cache_dir))
+        track, fps, aspect, freeze = pose.extract(video, pose.ensure_model(settings.model_cache_dir))
         clip.pose_key = f"poses/{clip.user_id}/{clip.id}.npz"
         save_pose(storage, clip.pose_key, track, fps, aspect)
         version = f"{pose.model_version()}/shotrecall-ml-{ml_version}"
 
     f = extract_features(clip.id, track, fps, user.handedness if user else "R")
     clip.fps, clip.n_frames, clip.aspect = fps, int(track.shape[0]), aspect
-    tips, stats = capture_advice(track, fps, aspect)
+    tips, stats = capture_advice(track, fps, aspect, freeze)
     clip.quality = {**f.quality.to_dict(), "advice": [t.to_dict() for t in tips], "capture": stats}
     clip.events = f.events.to_dict()
     clip.model_version = version

@@ -30,6 +30,10 @@ def similar(clip_id: str, method: str = Query("B", pattern="^[ABC]$"), k: int = 
 
     Excluded: the query, clips from the same session, duplicates of the query's
     file, and anything the batter marked irrelevant for this query.
+
+    A batter's first upload is usually one nets session (the first real clips were
+    all seven from one evening), so until another session has indexed clips the
+    search ranks the same session instead, with scope "same_session".
     """
     q = viewable_clip(db, user, clip_id)  # the player's own clip, or a coach looking at a player's
     if q.status != "ready":
@@ -41,8 +45,10 @@ def similar(clip_id: str, method: str = Query("B", pattern="^[ABC]$"), k: int = 
         Feedback.user_id == user.id, Feedback.query_clip_id == q.id, Feedback.label == "irrelevant")))
     candidates = db.scalars(select(Clip).where(
         Clip.user_id == q.user_id, Clip.status == "ready", Clip.id != q.id,
-        Clip.session_id != q.session_id, Clip.content_sha256 != q.content_sha256)).all()
-    pool = [c for c in candidates if c.id not in irrelevant]
+        Clip.content_sha256 != q.content_sha256)).all()
+    other = [c for c in candidates if c.session_id != q.session_id]
+    scope = "other_sessions" if other else "same_session"
+    pool = [c for c in (other or candidates) if c.id not in irrelevant]
 
     batter = user if q.user_id == user.id else db.get(User, q.user_id)
     results = index.search(q, pool, batter.handedness, method, k)
@@ -54,6 +60,7 @@ def similar(clip_id: str, method: str = Query("B", pattern="^[ABC]$"), k: int = 
     return {
         "query": serialize.clip(q),
         "method": method,
+        "scope": scope,
         "searched": len(pool),
         "hidden_as_irrelevant": len(irrelevant),
         "results": [

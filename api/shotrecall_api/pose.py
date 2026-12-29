@@ -50,8 +50,17 @@ def transcode(src: Path, dst: Path) -> bool:
     return True
 
 
-def extract(video: Path, model_path: Path) -> tuple[np.ndarray, float, float]:
-    """Return (track (T, 13, 3), fps, aspect). x and y are divided by frame height."""
+SAMPLE_FPS = 30.0  # the browser path samples at the same rate (web/src/lib/extractPose.ts)
+
+
+def extract(video: Path, model_path: Path) -> tuple[np.ndarray, float, float, dict]:
+    """Return (track (T, 13, 3), fps, aspect, freeze). x and y are divided by frame height.
+
+    Frames are placed by their real timestamps and resampled to an even 30 fps. Phone
+    and WhatsApp videos often have variable frame rates and dropped frames: the first
+    real clips froze for up to 0.6 s while claiming a steady 30 fps. `freeze` reports
+    the longest and total frozen time in seconds.
+    """
     import cv2
     import mediapipe as mp
     from mediapipe.tasks.python.core.base_options import BaseOptions
@@ -61,7 +70,7 @@ def extract(video: Path, model_path: Path) -> tuple[np.ndarray, float, float]:
     cap = cv2.VideoCapture(str(video))
     if not cap.isOpened():
         raise ValueError("could not open the video file")
-    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    nominal = cap.get(cv2.CAP_PROP_FPS) or SAMPLE_FPS
     w = cap.get(cv2.CAP_PROP_FRAME_WIDTH)
     h = cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
     aspect = float(w / h) if h else 16 / 9
@@ -71,25 +80,44 @@ def extract(video: Path, model_path: Path) -> tuple[np.ndarray, float, float]:
         running_mode=VisionTaskRunningMode.VIDEO,
         num_poses=1,
     )
-    frames = []
+    rows, stamps = [], []
     with pl.PoseLandmarker.create_from_options(options) as landmarker:
-        i = 0
+        i, last = 0, -1
         while True:
             ok, bgr = cap.read()
             if not ok:
                 break
+            ts = cap.get(cv2.CAP_PROP_POS_MSEC)
+            if not stamps or ts <= stamps[-1]:  # some backends report nothing useful
+                ts = stamps[-1] + 1000 / nominal if stamps else 0.0
+            ms = max(last + 1, int(round(ts)))
+            last = ms
             rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-            image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-            result = landmarker.detect_for_video(image, int(i * 1000 / fps))
+            result = landmarker.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), ms)
             row = np.zeros((len(MEDIAPIPE_INDEX), 3), np.float32)
             if result.pose_landmarks:
                 lms = result.pose_landmarks[0]
                 for k, idx in enumerate(MEDIAPIPE_INDEX):
                     lm = lms[idx]
                     row[k] = (lm.x * aspect, lm.y, lm.visibility if lm.visibility is not None else 1.0)
-            frames.append(row)
+            rows.append(row)
+            stamps.append(ts)
             i += 1
     cap.release()
-    if not frames:
+    if not rows:
         raise ValueError("the video has no readable frames")
-    return np.stack(frames), float(fps), aspect
+    track, freeze = resample_by_time(np.stack(rows), np.asarray(stamps) / 1000.0)
+    return track, SAMPLE_FPS, aspect, freeze
+
+
+def resample_by_time(rows: np.ndarray, seconds: np.ndarray) -> tuple[np.ndarray, dict]:
+    """Show, at each 1/30 s, the frame on screen at that moment (as the browser does by seeking)."""
+    gaps = np.diff(seconds)
+    step = float(np.median(gaps)) if len(gaps) else 1 / SAMPLE_FPS
+    duration = float(seconds[-1]) + step
+    n = max(1, int(np.floor(duration * SAMPLE_FPS + 1e-6)))
+    t = np.arange(n) / SAMPLE_FPS
+    idx = np.clip(np.searchsorted(seconds, t + 1e-6, side="right") - 1, 0, len(rows) - 1)
+    frozen = gaps[gaps > 2.5 * step] - step if len(gaps) else np.array([])
+    return rows[idx], {"longest": round(float(frozen.max()) if len(frozen) else 0.0, 2),
+                       "total": round(float(frozen.sum()), 2)}

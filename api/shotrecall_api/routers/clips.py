@@ -44,6 +44,12 @@ class PoseUpload(BaseModel):
     aspect: float = Field(gt=0.2, lt=5)
     frames: list[list[list[float]]] = Field(min_length=5, max_length=MAX_POSE_FRAMES)
     model: str = Field(default="mediapipe-web", max_length=80, pattern=r"^[\w.\-/]+$")
+    # longest / total seconds the video stood still (dropped frames), measured by the browser
+    freeze_longest: float = Field(default=0.0, ge=0, le=600)
+    freeze_total: float = Field(default=0.0, ge=0, le=600)
+
+    def freeze(self) -> dict:
+        return {"longest": round(self.freeze_longest, 2), "total": round(self.freeze_total, 2)}
 
 
 class ClipUpdate(BaseModel):
@@ -130,7 +136,7 @@ def precheck(body: PoseUpload, session_id: str | None = None, user: User = Depen
     track = _track(body)
     batter = db.get(User, viewable_session(db, user, session_id).user_id) if session_id else user
     f = extract_features("precheck", track, body.fps, batter.handedness)
-    tips, stats = capture_advice(track, body.fps, body.aspect)
+    tips, stats = capture_advice(track, body.fps, body.aspect, body.freeze())
     return {"usable": f.quality.usable, "problems": f.quality.problems, "advice": [t.to_dict() for t in tips],
             "capture": stats, "bones": [[JOINTS.index(a), JOINTS.index(b)] for a, b in BONES]}
 
@@ -148,6 +154,7 @@ def upload_pose(clip_id: str, body: PoseUpload, user: User = Depends(current_use
     save_pose(get_storage(), clip.pose_key, track, body.fps, body.aspect)
     clip.playback_key = clip.video_key
     clip.model_version = f"{body.model}/shotrecall-ml-{ml_version}"
+    clip.quality = {"capture": {"freeze": body.freeze()}}  # the pipeline keeps it
     try:
         pipeline.index_clip(db, clip)
     except Exception as e:  # noqa: BLE001 - report, don't 500

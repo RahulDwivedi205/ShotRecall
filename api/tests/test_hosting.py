@@ -54,10 +54,10 @@ def test_search_works_with_poses_stored_in_the_database(client, monkeypatch):
     index._cache.clear()
 
 
-def _browser_user(client):
-    r = client.post("/auth/signup", json={"email": "browser@example.com", "name": "B", "password": "longenough1"})
+def _browser_user(client, email="browser@example.com"):
+    r = client.post("/auth/signup", json={"email": email, "name": "B", "password": "longenough1"})
     if r.status_code != 200:
-        r = client.post("/auth/login", json={"email": "browser@example.com", "password": "longenough1"})
+        r = client.post("/auth/login", json={"email": email, "password": "longenough1"})
     h = {"Authorization": f"Bearer {r.json()['token']}"}
     sid = client.post("/sessions", headers=h, json={"label": "Nets", "recorded_on": "2026-12-30"}).json()["id"]
     return h, sid
@@ -119,9 +119,37 @@ def test_precheck_explains_how_to_film_without_storing_anything(client, demo):
     small = [[[x * 0.25, y * 0.25, v] for x, y, v in f] for f in track["frames"]]
     bad = client.post("/clips/precheck", headers=h, json={"fps": 30, "aspect": 0.56, "frames": small}).json()
     codes = {a["code"] for a in bad["advice"]}
-    assert {"too_small", "portrait"} <= codes
+    assert "too_small" in codes and "portrait" not in codes  # real clips were portrait and fine
 
 
 def test_indexing_stores_filming_advice_with_the_quality_report(client, demo):
     clip = client.get(f"/clips/{demo['featured']}", headers=demo["headers"]).json()
     assert "advice" in clip["quality"] and "capture" in clip["quality"]
+
+
+def test_a_first_session_is_searched_within_itself_and_dropped_frames_are_flagged(client, demo, monkeypatch):
+    """Real first uploads: one nets session, sent over WhatsApp (docs/real-clips.md)."""
+    monkeypatch.setattr(get_settings(), "upload_mode", "browser")
+    track = client.get(f"/clips/{demo['featured']}/pose", headers=demo["headers"]).json()
+    h, sid = _browser_user(client, "first-session@example.com")
+    pose = {"fps": track["fps"], "aspect": track["aspect"], "frames": track["frames"], "model": "mediapipe-web-1.5.0/lite"}
+
+    ids = []
+    for n, freeze in ((1, 0.0), (2, 0.6)):
+        r = client.post(f"/sessions/{sid}/clips", headers=h, json={
+            "title": f"Nets {n}", "sha256": str(n) * 64, "size_bytes": 10_000, "filename": "clip.mp4"}).json()
+        body = client.post(f"/clips/{r['clip']['id']}/pose", headers=h,
+                           json={**pose, "freeze_longest": freeze, "freeze_total": freeze}).json()
+        assert body["status"] == "ready", body
+        ids.append(body)
+
+    assert "frozen" not in [a["code"] for a in ids[0]["quality"]["advice"]]
+    assert "frozen" in [a["code"] for a in ids[1]["quality"]["advice"]]
+    assert ids[1]["quality"]["capture"]["freeze"] == {"longest": 0.6, "total": 0.6}
+
+    res = client.get(f"/clips/{ids[0]['id']}/similar", headers=h).json()
+    assert res["scope"] == "same_session" and [x["clip"]["id"] for x in res["results"]] == [ids[1]["id"]]
+    assert client.get(f"/clips/{demo['featured']}/similar", headers=demo["headers"]).json()["scope"] == "other_sessions"
+
+    check = client.post(f"/clips/precheck?session_id={sid}", headers=h, json={**pose, "freeze_longest": 0.6}).json()
+    assert "frozen" in [a["code"] for a in check["advice"]]

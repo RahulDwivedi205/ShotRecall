@@ -89,7 +89,7 @@ def test_clip_with_hidden_wrists_is_rejected_with_a_reason(client, monkeypatch):
     tracks, metas = synthetic.generate(seed=7, players=1, sessions=1)
     track = tracks[metas[0].clip_id].copy()
     track[:, [5, 6], 2] = 0.0  # both wrists never visible
-    monkeypatch.setattr(pose, "extract", lambda *_a, **_k: (track, 30.0, 16 / 9))
+    monkeypatch.setattr(pose, "extract", lambda *_a, **_k: (track, 30.0, 16 / 9, {"longest": 0.0, "total": 0.0}))
     monkeypatch.setattr(pose, "ensure_model", lambda d: d)
     monkeypatch.setattr(pose, "transcode", lambda s, d: False)
 
