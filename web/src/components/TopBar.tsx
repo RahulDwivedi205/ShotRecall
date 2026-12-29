@@ -28,6 +28,7 @@ export function TopBar() {
       <Link href="/" className="brand"><span className="brand-mark">///</span> SHOTRECALL</Link>
       <nav className="nav">
         {user && link("/library", "Library")}
+        {user && link("/pilot", "Pilot")}
         {link("/evaluation", "Evaluation")}
         {user ? (
           <button

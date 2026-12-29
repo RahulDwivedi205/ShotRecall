@@ -113,7 +113,9 @@ export default function Evaluation() {
           <section className="section">
             <h3>Clips rejected by the quality gate</h3>
             <ul>{r.rejected_clips.map((c) => <li key={c.clip}><span className="mono">{c.clip}</span>: {c.problems.join(" ")}</li>)}</ul>
-            <p className="muted">Time to find three clips vs manual search: {r.time_to_three_clips}.</p>
+            <p className="muted">
+              Time to find three clips vs manual search: {r.time_to_three_clips}. Record it on the <a href="/pilot">pilot page</a>.
+            </p>
           </section>
         </>
       )}
