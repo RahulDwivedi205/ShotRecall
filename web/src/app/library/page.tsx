@@ -127,14 +127,14 @@ export default function Library() {
                     {c.error ?? "Waiting for pose extraction"}
                   </div>
                 )}
-                <div className="row">
-                  <strong>{c.title}</strong>
+                <strong>{c.title}</strong>
+                <div className="btn-row" style={{ gap: 6 }}>
                   <StatusPill status={c.status} />
+                  {c.synthetic && <span className="pill synthetic">synthetic</span>}
                 </div>
-                <div className="btn-row">
+                <div className="btn-row" style={{ marginTop: "auto" }}>
                   {c.status === "ready" && <Link className="btn small" href={`/clips/${c.id}`}>Find similar</Link>}
                   {(c.status === "failed" || c.status === "rejected") && <button className="btn ghost small" onClick={() => retry(c)}>Retry</button>}
-                  {c.synthetic && <span className="pill synthetic">synthetic</span>}
                   <button className="btn ghost small" onClick={() => remove(c)} aria-label={`Delete ${c.title}`}>Delete</button>
                 </div>
               </div>
