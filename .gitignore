@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+data/
+!data/.gitkeep
+node_modules/
+.next/
+web/next-env.d.ts
+*.egg-info/
+.DS_Store
+ml/.cache/
