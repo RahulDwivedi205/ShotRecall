@@ -171,11 +171,13 @@ def run(tracks: dict[str, np.ndarray], metas: list[ClipMeta], seed: int = 0, out
 
     rejected = [{"clip": m.clip_id, "problems": feats[m.clip_id].quality.problems}
                 for m in metas if not feats[m.clip_id].quality.usable]
+    answerable = sum(any(coach_useful(q.meta, by_id[c]) for c in q.candidates) for q in queries)
     report = {
         "synthetic": all(m.synthetic for m in metas),
         "ml_version": __version__,
         "counts": {"clips": len(metas), "players": len(players), "failed_pose_quality": len(rejected),
-                   "queries": len(queries), "ranker_training_pairs": int(len(y)), "ranker_positive_pairs": int(y.sum())},
+                   "queries": len(queries), "queries_with_a_coach_approved_candidate": answerable,
+                   "ranker_training_pairs": int(len(y)), "ranker_positive_pairs": int(y.sum())},
         "summary": summary,
         "ranker": {"retained": retained, "reason": ranker.meta["reason"],
                    "weights": dict(zip(ranker_mod.FEATURE_NAMES, np.round(ranker.coef, 3).tolist()))},
@@ -210,7 +212,9 @@ def to_markdown(r: dict) -> str:
         if r["synthetic"] else "> Real pilot data.",
         "",
         f"{c['clips']} clips from {c['players']} batters; {c['failed_pose_quality']} failed the pose-quality gate; "
-        f"{c['queries']} session-3 queries, each searched against the same batter's sessions 1-2.",
+        f"{c['queries']} session-3 queries, each searched against the same batter's sessions 1-2; "
+        f"only {c['queries_with_a_coach_approved_candidate']} of them have any coach-approved clip to find, "
+        "which caps coach@3 for every method.",
         "",
     ]
     for split, title in (("held_out_session", "Held-out session"), ("held_out_batter", "Held-out batter (ranker retrained without the query's batter)")):
