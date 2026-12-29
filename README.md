@@ -39,6 +39,10 @@ Before search, every track is **canonicalised**: left-handers are mirrored, the 
 
 Only 52 of the 59 queries have *any* coach-approved clip to find (88%), so B finds one in the top three whenever one exists. Reproduce with `shotrecall eval`. Held-out-batter results, the breakdown by stroke and batter, and the rejected clips are in [docs/evaluation/results.md](docs/evaluation/results.md).
 
+### First real clips
+
+Seven real nets clips (portrait, hand-held, through netting, sent over WhatsApp) broke four assumptions the synthetic data never tested: the camera swinging to the kit bags mid-clip, dropped frames, the camera following the ball, and a first upload having no other session to search. What changed, and what is still open, is in [docs/real-clips.md](docs/real-clips.md). The synthetic benchmark above didn't move.
+
 ### Learning from feedback
 
 "Useful" and "Not relevant" clicks are stored as labelled pairs. `python -m shotrecall_api.train` retrains ranker C on them (with the synthetic coach pairs as a prior). The new ranker is kept only if its held-out AUC beats method B's, using grouped cross-validation so pairs from one query never appear on both sides of a split.
@@ -94,7 +98,7 @@ Accounts are **players** (their own library) or **coaches**. A coach creates an 
 
 ## Filming guide and pre-upload check
 
-Before a user's first upload the uploader shows a one-screen guide: side-on and level with the crease, whole batter in frame at about half its height, landscape and steady, one stroke per clip. On the hosted site the browser reads the poses first and runs them through the server's own quality gate (`POST /clips/precheck`), plus filming advice from `shotrecall_ml/capture.py` (batter too small, cut off at the edges, not side-on, tracking jumping to other people, portrait, too long). A clip the search couldn't use is never uploaded: the user sees a snapshot of what the camera saw, with the detected skeleton, and how to fix it.
+Before a user's first upload the uploader shows a one-screen guide: side-on and level with the crease, whole batter in frame at about half its height, steady (don't follow the ball), one stroke per clip, and the original file rather than a WhatsApp copy. On the hosted site the browser reads the poses first and runs them through the server's own quality gate (`POST /clips/precheck`), plus filming advice from `shotrecall_ml/capture.py` (batter too small, cut off at the edges, tracking jumping to something else, dropped frames, too long). A clip the search couldn't use is never uploaded: the user sees a snapshot of what the camera saw, with the detected skeleton, and how to fix it.
 
 ## Deployed on Vercel
 
@@ -133,12 +137,13 @@ python -m shotrecall_ml.cli eval                           # full protocol -> do
 ## Tests
 
 ```bash
-pytest -q ml/tests api/tests    # 54 tests: normalisation, DTW, events, search, uploads, links, deletion, retraining, pilot, coaching
+pytest -q ml/tests api/tests    # 58 tests: normalisation, DTW, events, search, uploads, links, deletion, retraining, pilot, coaching, real-clip failure modes
 cd web && npm run build         # type-check and build
 ```
 
 ## Limitations
 
-* Demo and evaluation data are synthetic. Real accuracy comes from the pilot (5 players × 3 sessions × 12 clips).
+* Demo and evaluation data are synthetic. Real accuracy comes from the pilot (5 players × 3 sessions × 12 clips). The first seven real clips were a smoke test: they led to trimming tracking jumps, using real frame timestamps, a stroke-bounded foot plant and retuned filming advice. See [docs/real-clips.md](docs/real-clips.md).
+* On a hand-held camera the foot plant can run about 0.2 s late, because camera movement looks like foot movement. Coaches can correct it by hand.
 * One batter per frame, short side-on clips, a single phone camera. There is no ball tracking, technique score or live streaming.
 * The bat isn't tracked. Coach labels on synthetic data are a stand-in rule.

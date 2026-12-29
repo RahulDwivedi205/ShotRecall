@@ -56,6 +56,8 @@ export type SearchResult = { rank: number; distance: number; marked_useful: bool
 export type SearchResponse = {
   query: Clip;
   method: string;
+  /** "same_session" until the batter has a second session with indexed clips. */
+  scope: "other_sessions" | "same_session";
   searched: number;
   hidden_as_irrelevant: number;
   results: SearchResult[];

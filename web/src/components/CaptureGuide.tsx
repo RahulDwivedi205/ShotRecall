@@ -5,9 +5,10 @@
 const TIPS: [string, string][] = [
   ["Side-on", "Stand level with the batting crease, at right angles to the pitch. Either side works; the off side shows the hands best."],
   ["Whole batter in", "Head, feet and the top of the backlift stay in the picture all the way through. The batter fills about half the frame height: usually 5 to 8 m away."],
-  ["Landscape, steady", "Phone sideways at hip height, on a tripod or propped on a bag or fence. No zooming or panning during the shot."],
-  ["One stroke per clip", "Start just before the bowler lets go, stop after the follow-through: 2 to 6 seconds."],
+  ["Steady", "Hip height, propped on a bag or fence or held still. Don't follow the ball after the shot: the search needs the batter, and a moving phone looks like moving feet. Upright or sideways both work."],
+  ["One stroke per clip", "Start just before the bowler lets go, stop after the follow-through: 2 to 6 seconds. Stop before turning the phone to the kit bags."],
   ["The batter stands out", "Good light, not into the sun or floodlights. Keep other people smaller in the frame than the batter. Filming through net mesh is fine if the phone is close to it."],
+  ["Send the original", "WhatsApp drops frames, which distorts the swing's timing. Upload straight from the phone, or send it as a document."],
 ];
 
 export function CaptureGuide({ onClose }: { onClose?: () => void }) {
@@ -57,7 +58,7 @@ function TopDown() {
   );
 }
 
-/** The picture: landscape, batter about half the height, room above the backlift. */
+/** The picture: batter about half the height, room above the backlift. */
 function Framing() {
   return (
     <svg viewBox="0 0 240 150" role="img" aria-label="How the batter should fill the frame">

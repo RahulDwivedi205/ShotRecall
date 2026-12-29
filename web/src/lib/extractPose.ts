@@ -17,7 +17,11 @@ const MAX_SECONDS = 40;
 
 export const POSE_MODEL = `mediapipe-web-${VERSION}/pose_landmarker_lite`;
 
-export type PoseTrack = { fps: number; aspect: number; frames: number[][][]; model: string };
+/** freeze_*: seconds the picture stood still (dropped frames), as the server measures them. */
+export type PoseTrack = {
+  fps: number; aspect: number; frames: number[][][]; model: string;
+  freeze_longest: number; freeze_total: number;
+};
 
 /** What the camera saw: the frame where the most joints were found, as a small JPEG. */
 export type Snapshot = { url: string; frame: number };
@@ -84,6 +88,7 @@ export async function extractPose(
     canvas.width = 480;
     canvas.height = Math.round(480 / aspect);
     let best = { seen: -1, frame: -1 };
+    const freeze = new FreezeMeter(aspect);
     for (let i = 0; i < n; i++) {
       const t = Math.min(i / SAMPLE_FPS, duration - 0.001);
       if (Math.abs(video.currentTime - t) > 1e-4) {
@@ -91,6 +96,7 @@ export async function extractPose(
         video.currentTime = t;
         await seeked;
       }
+      freeze.add(video);
       const result = model.detectForVideo(video, Math.round((i * 1000) / SAMPLE_FPS) + 1);
       const lms = result.landmarks[0];
       frames.push(
@@ -108,7 +114,7 @@ export async function extractPose(
     }
     onProgress?.(1);
     const snapshot = best.frame >= 0 ? { url: canvas.toDataURL("image/jpeg", 0.8), frame: best.frame } : null;
-    return { fps: SAMPLE_FPS, aspect, frames, model: POSE_MODEL, snapshot };
+    return { fps: SAMPLE_FPS, aspect, frames, model: POSE_MODEL, snapshot, ...freeze.result(SAMPLE_FPS) };
   } finally {
     model.close();
     video.removeAttribute("src");
@@ -118,3 +124,36 @@ export async function extractPose(
 }
 
 const round = (v: number) => Math.round(v * 10000) / 10000;
+
+/** Phone and WhatsApp videos drop frames: seeking 1/30 s ahead then lands on the same
+ *  picture. A 24-pixel-wide grey thumbnail is enough to tell. */
+class FreezeMeter {
+  private ctx: CanvasRenderingContext2D | null;
+  private last: Uint8ClampedArray | null = null;
+  private run = 0;
+  private runs: number[] = [];
+  constructor(aspect: number, private w = 24, private h = Math.max(8, Math.round(24 / aspect))) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    this.ctx = c.getContext("2d", { willReadFrequently: true });
+  }
+  add(video: HTMLVideoElement) {
+    if (!this.ctx) return;
+    this.ctx.drawImage(video, 0, 0, this.w, this.h);
+    const px = this.ctx.getImageData(0, 0, this.w, this.h).data;
+    let same = this.last !== null;
+    for (let k = 0; same && k < px.length; k += 4) same = Math.abs(px[k] - this.last![k]) + Math.abs(px[k + 1] - this.last![k + 1]) <= 2;
+    if (same) this.run++;
+    else { if (this.run >= 2) this.runs.push(this.run); this.run = 0; }
+    this.last = px;
+  }
+  /** Runs of 2+ repeated frames (a single repeat is ordinary 29.97 vs 30 fps jitter). */
+  result(fps: number) {
+    const runs = this.run >= 2 ? [...this.runs, this.run] : this.runs;
+    return {
+      freeze_longest: round(Math.max(0, ...runs) / fps),
+      freeze_total: round(runs.reduce((a, b) => a + b, 0) / fps),
+    };
+  }
+}

@@ -111,10 +111,18 @@ export default function SearchPage() {
 
         <div>
           <div className="row" style={{ marginBottom: 12 }}>
-            <h3 style={{ margin: 0 }}>Five closest swings from other sessions</h3>
+            <h3 style={{ margin: 0 }}>
+              {data?.scope === "same_session" ? "Closest swings in this session" : "Five closest swings from other sessions"}
+            </h3>
             {data && <span className="mono muted" style={{ fontSize: 13 }}>searched {data.searched} clips{data.hidden_as_irrelevant ? ` · ${data.hidden_as_irrelevant} hidden` : ""}</span>}
           </div>
           {error && <p className="error">{error}</p>}
+          {data?.scope === "same_session" && data.results.length > 0 && (
+            <p className="callout" style={{ fontSize: 14, marginBottom: 12 }}>
+              There are no other sessions yet, so these come from the same session. Upload another day&apos;s
+              nets to find this swing in your history.
+            </p>
+          )}
           {loading && !data && <p className="muted">Ranking…</p>}
           <div className="grid cols-5" style={{ opacity: loading ? 0.6 : 1 }}>
             {data?.results.map((r) => (
@@ -138,7 +146,7 @@ export default function SearchPage() {
               </article>
             ))}
           </div>
-          {data && data.results.length === 0 && <p className="muted">No indexed clips from other sessions yet.</p>}
+          {data && data.results.length === 0 && <p className="muted">No other indexed clips yet.</p>}
           {hidden.length > 0 && (
             <p className="muted" style={{ marginTop: 16, fontSize: 14 }}>
               Hidden as not relevant:{" "}
