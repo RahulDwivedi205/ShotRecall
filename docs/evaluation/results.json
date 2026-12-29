@@ -1,0 +1,3070 @@
+{
+ "synthetic": true,
+ "ml_version": "0.1.0",
+ "counts": {
+  "clips": 180,
+  "players": 5,
+  "failed_pose_quality": 5,
+  "queries": 59,
+  "queries_with_a_coach_approved_candidate": 52,
+  "ranker_training_pairs": 1344,
+  "ranker_positive_pairs": 132
+ },
+ "summary": {
+  "held_out_session": {
+   "random": {
+    "p5": 1.0,
+    "coach3": 0.612,
+    "mrr": 0.464,
+    "n": 59
+   },
+   "A": {
+    "p5": 0.963,
+    "coach3": 0.847,
+    "mrr": 0.683,
+    "n": 59
+   },
+   "B": {
+    "p5": 0.946,
+    "coach3": 0.881,
+    "mrr": 0.828,
+    "n": 59
+   },
+   "C": {
+    "p5": 0.946,
+    "coach3": 0.881,
+    "mrr": 0.791,
+    "n": 59
+   }
+  },
+  "held_out_batter": {
+   "random": {
+    "p5": 1.0,
+    "coach3": 0.612,
+    "mrr": 0.464,
+    "n": 59
+   },
+   "A": {
+    "p5": 0.963,
+    "coach3": 0.847,
+    "mrr": 0.683,
+    "n": 59
+   },
+   "B": {
+    "p5": 0.946,
+    "coach3": 0.881,
+    "mrr": 0.828,
+    "n": 59
+   },
+   "C": {
+    "p5": 0.946,
+    "coach3": 0.881,
+    "mrr": 0.782,
+    "n": 59
+   }
+  }
+ },
+ "ranker": {
+  "retained": false,
+  "reason": "coach@3 0.881 vs B 0.881, MRR 0.791 vs B 0.828, P@5 0.946 vs B 0.946",
+  "weights": {
+   "path_l_wrist": -2.971,
+   "path_r_wrist": -2.561,
+   "path_l_knee": -1.419,
+   "path_r_knee": 0.015,
+   "path_l_ankle": -0.887,
+   "path_r_ankle": -0.595,
+   "path_l_shoulder": -2.007,
+   "path_r_shoulder": -1.614,
+   "angle_l_knee": -0.125,
+   "angle_r_knee": 0.261,
+   "angle_l_elbow": 0.318,
+   "angle_r_elbow": -0.268,
+   "log_speed_ratio": 0.279,
+   "dist_A": -0.909,
+   "dist_B": -1.367
+  }
+ },
+ "best_method": "B",
+ "breakdown": {
+  "by_stroke": {
+   "defence": {
+    "p5": 0.979,
+    "coach3": 0.842,
+    "mrr": 0.763,
+    "n": 19
+   },
+   "drive": {
+    "p5": 0.86,
+    "coach3": 0.9,
+    "mrr": 0.867,
+    "n": 20
+   },
+   "pull": {
+    "p5": 1.0,
+    "coach3": 0.9,
+    "mrr": 0.85,
+    "n": 20
+   }
+  },
+  "by_player": {
+   "P1": {
+    "p5": 0.95,
+    "coach3": 0.833,
+    "mrr": 0.708,
+    "n": 12
+   },
+   "P2": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "mrr": 0.955,
+    "n": 11
+   },
+   "P3": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "mrr": 0.944,
+    "n": 12
+   },
+   "P4": {
+    "p5": 0.867,
+    "coach3": 0.667,
+    "mrr": 0.667,
+    "n": 12
+   },
+   "P5": {
+    "p5": 0.917,
+    "coach3": 0.917,
+    "mrr": 0.875,
+    "n": 12
+   }
+  }
+ },
+ "failures": [
+  {
+   "query": "P1-S3-C01",
+   "query_stroke": "drive",
+   "query_mishit": false,
+   "top1": "P1-S2-C10",
+   "top1_stroke": "drive",
+   "top1_mishit": false,
+   "why": "footwork differs by 0.25 torso lengths"
+  },
+  {
+   "query": "P1-S3-C02",
+   "query_stroke": "pull",
+   "query_mishit": false,
+   "top1": "P1-S2-C01",
+   "top1_stroke": "pull",
+   "top1_mishit": false,
+   "why": "footwork differs by 0.16 torso lengths"
+  },
+  {
+   "query": "P1-S3-C05",
+   "query_stroke": "defence",
+   "query_mishit": false,
+   "top1": "P1-S1-C07",
+   "top1_stroke": "defence",
+   "top1_mishit": false,
+   "why": "footwork differs by 0.19 torso lengths"
+  },
+  {
+   "query": "P1-S3-C08",
+   "query_stroke": "defence",
+   "query_mishit": false,
+   "top1": "P1-S1-C07",
+   "top1_stroke": "defence",
+   "top1_mishit": false,
+   "why": "footwork differs by 0.19 torso lengths"
+  },
+  {
+   "query": "P1-S3-C12",
+   "query_stroke": "pull",
+   "query_mishit": true,
+   "top1": "P1-S1-C08",
+   "top1_stroke": "pull",
+   "top1_mishit": false,
+   "why": "footwork differs by 0.12 torso lengths"
+  },
+  {
+   "query": "P2-S3-C02",
+   "query_stroke": "defence",
+   "query_mishit": false,
+   "top1": "P2-S2-C09",
+   "top1_stroke": "defence",
+   "top1_mishit": false,
+   "why": "footwork differs by 0.22 torso lengths"
+  },
+  {
+   "query": "P3-S3-C01",
+   "query_stroke": "drive",
+   "query_mishit": false,
+   "top1": "P3-S1-C09",
+   "top1_stroke": "drive",
+   "top1_mishit": false,
+   "why": "footwork differs by 0.15 torso lengths"
+  },
+  {
+   "query": "P4-S3-C03",
+   "query_stroke": "defence",
+   "query_mishit": true,
+   "top1": "P4-S1-C03",
+   "top1_stroke": "defence",
+   "top1_mishit": true,
+   "why": "footwork differs by 0.24 torso lengths"
+  },
+  {
+   "query": "P4-S3-C04",
+   "query_stroke": "defence",
+   "query_mishit": true,
+   "top1": "P4-S1-C03",
+   "top1_stroke": "defence",
+   "top1_mishit": true,
+   "why": "footwork differs by 0.29 torso lengths"
+  },
+  {
+   "query": "P4-S3-C07",
+   "query_stroke": "pull",
+   "query_mishit": false,
+   "top1": "P4-S1-C02",
+   "top1_stroke": "pull",
+   "top1_mishit": false,
+   "why": "footwork differs by 0.36 torso lengths"
+  },
+  {
+   "query": "P4-S3-C12",
+   "query_stroke": "drive",
+   "query_mishit": true,
+   "top1": "P4-S1-C03",
+   "top1_stroke": "defence",
+   "top1_mishit": true,
+   "why": "different stroke"
+  },
+  {
+   "query": "P5-S3-C05",
+   "query_stroke": "defence",
+   "query_mishit": false,
+   "top1": "P5-S1-C08",
+   "top1_stroke": "defence",
+   "top1_mishit": false,
+   "why": "footwork differs by 0.32 torso lengths"
+  },
+  {
+   "query": "P5-S3-C12",
+   "query_stroke": "pull",
+   "query_mishit": false,
+   "top1": "P5-S2-C09",
+   "top1_stroke": "pull",
+   "top1_mishit": false,
+   "why": "footwork differs by 0.16 torso lengths"
+  }
+ ],
+ "rejected_clips": [
+  {
+   "clip": "P2-S3-C01",
+   "problems": [
+    "front ankle, back ankle hidden in 83% of frames. Film side-on with the whole batter in frame."
+   ]
+  },
+  {
+   "clip": "P3-S2-C09",
+   "problems": [
+    "front ankle, back ankle hidden in 86% of frames. Film side-on with the whole batter in frame."
+   ]
+  },
+  {
+   "clip": "P3-S2-C11",
+   "problems": [
+    "front wrist, back wrist hidden in 100% of frames. Film side-on with the whole batter in frame."
+   ]
+  },
+  {
+   "clip": "P4-S1-C06",
+   "problems": [
+    "front wrist, back wrist hidden in 100% of frames. Film side-on with the whole batter in frame."
+   ]
+  },
+  {
+   "clip": "P5-S2-C07",
+   "problems": [
+    "front wrist, back wrist hidden in 100% of frames. Film side-on with the whole batter in frame."
+   ]
+  }
+ ],
+ "time_to_three_clips": "pending: measured in the pilot (see docs/pilot.md)",
+ "queries": [
+  {
+   "query": "P1-S3-C01",
+   "player": "P1",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P1-S1-C06",
+     "P1-S2-C03",
+     "P1-S1-C11",
+     "P1-S2-C05",
+     "P1-S2-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "B": {
+    "top5": [
+     "P1-S2-C10",
+     "P1-S1-C06",
+     "P1-S2-C03",
+     "P1-S1-C11",
+     "P1-S2-C09"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "C": {
+    "top5": [
+     "P1-S2-C10",
+     "P1-S1-C06",
+     "P1-S2-C03",
+     "P1-S1-C11",
+     "P1-S2-C09"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   }
+  },
+  {
+   "query": "P1-S3-C02",
+   "player": "P1",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P1-S1-C01",
+     "P1-S2-C01",
+     "P1-S1-C02",
+     "P1-S1-C09",
+     "P1-S2-C06"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.25
+   },
+   "B": {
+    "top5": [
+     "P1-S2-C01",
+     "P1-S2-C06",
+     "P1-S1-C01",
+     "P1-S1-C09",
+     "P1-S2-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "C": {
+    "top5": [
+     "P1-S2-C01",
+     "P1-S1-C01",
+     "P1-S2-C07",
+     "P1-S1-C09",
+     "P1-S2-C06"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.3333333333333333
+   }
+  },
+  {
+   "query": "P1-S3-C03",
+   "player": "P1",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P1-S1-C07",
+     "P1-S2-C12",
+     "P1-S1-C04",
+     "P1-S1-C12",
+     "P1-S2-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P1-S1-C07",
+     "P1-S2-C12",
+     "P1-S2-C11",
+     "P1-S1-C12",
+     "P1-S1-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P1-S1-C07",
+     "P1-S2-C11",
+     "P1-S2-C12",
+     "P1-S1-C12",
+     "P1-S1-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P1-S3-C04",
+   "player": "P1",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P1-S1-C01",
+     "P1-S2-C01",
+     "P1-S1-C02",
+     "P1-S1-C08",
+     "P1-S2-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "B": {
+    "top5": [
+     "P1-S2-C01",
+     "P1-S1-C01",
+     "P1-S1-C09",
+     "P1-S2-C07",
+     "P1-S1-C02"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P1-S1-C01",
+     "P1-S2-C01",
+     "P1-S2-C04",
+     "P1-S1-C02",
+     "P1-S2-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   }
+  },
+  {
+   "query": "P1-S3-C05",
+   "player": "P1",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P1-S1-C07",
+     "P1-S2-C12",
+     "P1-S2-C11",
+     "P1-S2-C02",
+     "P1-S1-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "B": {
+    "top5": [
+     "P1-S1-C07",
+     "P1-S2-C11",
+     "P1-S2-C12",
+     "P1-S1-C12",
+     "P1-S1-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "C": {
+    "top5": [
+     "P1-S2-C11",
+     "P1-S1-C07",
+     "P1-S2-C12",
+     "P1-S1-C04",
+     "P1-S1-C12"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 0.8,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P1-S3-C06",
+   "player": "P1",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P1-S2-C12",
+     "P1-S1-C07",
+     "P1-S2-C11",
+     "P1-S2-C02",
+     "P1-S1-C12"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "B": {
+    "top5": [
+     "P1-S2-C11",
+     "P1-S1-C07",
+     "P1-S1-C12",
+     "P1-S2-C12",
+     "P1-S2-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P1-S2-C11",
+     "P1-S2-C12",
+     "P1-S1-C12",
+     "P1-S1-C07",
+     "P1-S2-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P1-S3-C07",
+   "player": "P1",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P1-S2-C10",
+     "P1-S2-C09",
+     "P1-S2-C03",
+     "P1-S1-C03",
+     "P1-S1-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P1-S2-C10",
+     "P1-S1-C06",
+     "P1-S2-C03",
+     "P1-S1-C11",
+     "P1-S2-C09"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P1-S2-C10",
+     "P1-S1-C06",
+     "P1-S2-C03",
+     "P1-S2-C09",
+     "P1-S1-C11"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P1-S3-C08",
+   "player": "P1",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P1-S1-C07",
+     "P1-S2-C11",
+     "P1-S2-C12",
+     "P1-S1-C12",
+     "P1-S1-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "B": {
+    "top5": [
+     "P1-S1-C07",
+     "P1-S2-C11",
+     "P1-S2-C12",
+     "P1-S1-C12",
+     "P1-S1-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "C": {
+    "top5": [
+     "P1-S1-C07",
+     "P1-S2-C11",
+     "P1-S2-C12",
+     "P1-S1-C04",
+     "P1-S1-C12"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P1-S3-C09",
+   "player": "P1",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P1-S2-C03",
+     "P1-S2-C10",
+     "P1-S1-C06",
+     "P1-S1-C11",
+     "P1-S2-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "B": {
+    "top5": [
+     "P1-S2-C10",
+     "P1-S1-C06",
+     "P1-S2-C03",
+     "P1-S1-C11",
+     "P1-S2-C09"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P1-S2-C10",
+     "P1-S1-C06",
+     "P1-S2-C03",
+     "P1-S2-C09",
+     "P1-S1-C11"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P1-S3-C10",
+   "player": "P1",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P1-S2-C04",
+     "P1-S1-C02",
+     "P1-S1-C01",
+     "P1-S2-C07",
+     "P1-S1-C09"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P1-S1-C02",
+     "P1-S2-C04",
+     "P1-S1-C01",
+     "P1-S2-C01",
+     "P1-S1-C09"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P1-S1-C02",
+     "P1-S1-C01",
+     "P1-S2-C04",
+     "P1-S2-C01",
+     "P1-S1-C09"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P1-S3-C11",
+   "player": "P1",
+   "stroke": "drive",
+   "mishit": true,
+   "A": {
+    "top5": [
+     "P1-S1-C03",
+     "P1-S1-C05",
+     "P1-S1-C04",
+     "P1-S1-C07",
+     "P1-S1-C12"
+    ],
+    "p5": 0.4,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P1-S1-C03",
+     "P1-S1-C05",
+     "P1-S1-C07",
+     "P1-S2-C11",
+     "P1-S1-C04"
+    ],
+    "p5": 0.4,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P1-S1-C03",
+     "P1-S1-C05",
+     "P1-S1-C07",
+     "P1-S2-C11",
+     "P1-S2-C10"
+    ],
+    "p5": 0.6,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 0.4,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P1-S3-C12",
+   "player": "P1",
+   "stroke": "pull",
+   "mishit": true,
+   "A": {
+    "top5": [
+     "P1-S1-C08",
+     "P1-S1-C01",
+     "P1-S2-C01",
+     "P1-S1-C02",
+     "P1-S2-C06"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "B": {
+    "top5": [
+     "P1-S1-C08",
+     "P1-S2-C01",
+     "P1-S2-C06",
+     "P1-S1-C01",
+     "P1-S1-C02"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "C": {
+    "top5": [
+     "P1-S2-C01",
+     "P1-S1-C08",
+     "P1-S2-C06",
+     "P1-S1-C01",
+     "P1-S1-C02"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   }
+  },
+  {
+   "query": "P2-S3-C02",
+   "player": "P2",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P2-S2-C06",
+     "P2-S2-C09",
+     "P2-S2-C10",
+     "P2-S2-C02",
+     "P2-S1-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "B": {
+    "top5": [
+     "P2-S2-C09",
+     "P2-S2-C10",
+     "P2-S2-C02",
+     "P2-S1-C07",
+     "P2-S2-C06"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "C": {
+    "top5": [
+     "P2-S2-C09",
+     "P2-S2-C10",
+     "P2-S2-C02",
+     "P2-S1-C07",
+     "P2-S1-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   }
+  },
+  {
+   "query": "P2-S3-C03",
+   "player": "P2",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P2-S1-C09",
+     "P2-S1-C03",
+     "P2-S1-C05",
+     "P2-S2-C04",
+     "P2-S1-C02"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P2-S1-C03",
+     "P2-S1-C09",
+     "P2-S1-C02",
+     "P2-S2-C04",
+     "P2-S2-C03"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P2-S1-C03",
+     "P2-S1-C09",
+     "P2-S1-C02",
+     "P2-S2-C03",
+     "P2-S2-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P2-S3-C04",
+   "player": "P2",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P2-S1-C08",
+     "P2-S1-C06",
+     "P2-S2-C07",
+     "P2-S1-C11",
+     "P2-S1-C01"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P2-S2-C11",
+     "P2-S1-C08",
+     "P2-S2-C07",
+     "P2-S1-C06",
+     "P2-S1-C01"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P2-S1-C06",
+     "P2-S2-C11",
+     "P2-S1-C08",
+     "P2-S2-C05",
+     "P2-S2-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   }
+  },
+  {
+   "query": "P2-S3-C05",
+   "player": "P2",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P2-S1-C02",
+     "P2-S1-C09",
+     "P2-S2-C04",
+     "P2-S1-C03",
+     "P2-S1-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P2-S1-C09",
+     "P2-S1-C03",
+     "P2-S1-C02",
+     "P2-S2-C04",
+     "P2-S2-C03"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P2-S1-C09",
+     "P2-S1-C03",
+     "P2-S1-C02",
+     "P2-S2-C04",
+     "P2-S2-C03"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P2-S3-C06",
+   "player": "P2",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P2-S2-C09",
+     "P2-S2-C06",
+     "P2-S2-C02",
+     "P2-S2-C10",
+     "P2-S1-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "B": {
+    "top5": [
+     "P2-S2-C10",
+     "P2-S2-C09",
+     "P2-S2-C06",
+     "P2-S2-C02",
+     "P2-S1-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P2-S2-C06",
+     "P2-S2-C10",
+     "P2-S2-C09",
+     "P2-S1-C07",
+     "P2-S2-C02"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   }
+  },
+  {
+   "query": "P2-S3-C07",
+   "player": "P2",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P2-S1-C09",
+     "P2-S2-C04",
+     "P2-S1-C05",
+     "P2-S2-C03",
+     "P2-S1-C02"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P2-S1-C03",
+     "P2-S2-C04",
+     "P2-S1-C09",
+     "P2-S1-C02",
+     "P2-S1-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P2-S1-C03",
+     "P2-S2-C04",
+     "P2-S1-C09",
+     "P2-S1-C02",
+     "P2-S1-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P2-S3-C08",
+   "player": "P2",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P2-S2-C04",
+     "P2-S1-C03",
+     "P2-S1-C09",
+     "P2-S1-C02",
+     "P2-S1-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "B": {
+    "top5": [
+     "P2-S1-C09",
+     "P2-S1-C03",
+     "P2-S1-C02",
+     "P2-S2-C04",
+     "P2-S2-C03"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P2-S1-C03",
+     "P2-S1-C09",
+     "P2-S1-C02",
+     "P2-S2-C03",
+     "P2-S2-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P2-S3-C09",
+   "player": "P2",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P2-S1-C11",
+     "P2-S2-C11",
+     "P2-S1-C08",
+     "P2-S2-C12",
+     "P2-S2-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P2-S1-C11",
+     "P2-S2-C07",
+     "P2-S1-C08",
+     "P2-S2-C11",
+     "P2-S1-C01"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P2-S1-C11",
+     "P2-S2-C07",
+     "P2-S1-C08",
+     "P2-S2-C11",
+     "P2-S1-C06"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P2-S3-C10",
+   "player": "P2",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P2-S1-C08",
+     "P2-S1-C11",
+     "P2-S1-C06",
+     "P2-S2-C07",
+     "P2-S2-C11"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P2-S2-C11",
+     "P2-S2-C07",
+     "P2-S1-C11",
+     "P2-S1-C08",
+     "P2-S1-C01"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P2-S2-C07",
+     "P2-S2-C11",
+     "P2-S1-C01",
+     "P2-S1-C08",
+     "P2-S1-C11"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   }
+  },
+  {
+   "query": "P2-S3-C11",
+   "player": "P2",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P2-S1-C12",
+     "P2-S2-C06",
+     "P2-S2-C10",
+     "P2-S1-C07",
+     "P2-S2-C02"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P2-S1-C12",
+     "P2-S2-C06",
+     "P2-S2-C10",
+     "P2-S1-C07",
+     "P2-S2-C02"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P2-S1-C12",
+     "P2-S2-C06",
+     "P2-S1-C07",
+     "P2-S2-C10",
+     "P2-S2-C02"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P2-S3-C12",
+   "player": "P2",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P2-S1-C06",
+     "P2-S1-C11",
+     "P2-S1-C01",
+     "P2-S2-C11",
+     "P2-S2-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P2-S1-C06",
+     "P2-S1-C01",
+     "P2-S2-C05",
+     "P2-S2-C11",
+     "P2-S1-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P2-S1-C06",
+     "P2-S1-C01",
+     "P2-S2-C05",
+     "P2-S2-C11",
+     "P2-S1-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P3-S3-C01",
+   "player": "P3",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P3-S2-C12",
+     "P3-S1-C12",
+     "P3-S2-C10",
+     "P3-S1-C02",
+     "P3-S2-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P3-S1-C09",
+     "P3-S1-C02",
+     "P3-S2-C12",
+     "P3-S1-C12",
+     "P3-S1-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "C": {
+    "top5": [
+     "P3-S1-C09",
+     "P3-S1-C02",
+     "P3-S2-C12",
+     "P3-S1-C12",
+     "P3-S1-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.3333333333333333
+   }
+  },
+  {
+   "query": "P3-S3-C02",
+   "player": "P3",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P3-S1-C03",
+     "P3-S2-C03",
+     "P3-S2-C07",
+     "P3-S1-C11",
+     "P3-S2-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P3-S1-C03",
+     "P3-S2-C03",
+     "P3-S2-C04",
+     "P3-S1-C11",
+     "P3-S2-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P3-S1-C03",
+     "P3-S2-C03",
+     "P3-S1-C11",
+     "P3-S2-C04",
+     "P3-S1-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P3-S3-C03",
+   "player": "P3",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P3-S2-C12",
+     "P3-S1-C12",
+     "P3-S1-C08",
+     "P3-S2-C10",
+     "P3-S1-C02"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.2
+   },
+   "B": {
+    "top5": [
+     "P3-S1-C02",
+     "P3-S1-C09",
+     "P3-S2-C12",
+     "P3-S1-C12",
+     "P3-S1-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P3-S1-C02",
+     "P3-S2-C12",
+     "P3-S1-C09",
+     "P3-S1-C12",
+     "P3-S1-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P3-S3-C04",
+   "player": "P3",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P3-S1-C06",
+     "P3-S2-C06",
+     "P3-S1-C10",
+     "P3-S2-C02",
+     "P3-S1-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P3-S1-C06",
+     "P3-S2-C02",
+     "P3-S1-C10",
+     "P3-S1-C07",
+     "P3-S1-C01"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P3-S2-C02",
+     "P3-S1-C06",
+     "P3-S1-C10",
+     "P3-S1-C01",
+     "P3-S1-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P3-S3-C05",
+   "player": "P3",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P3-S2-C03",
+     "P3-S1-C11",
+     "P3-S1-C03",
+     "P3-S2-C07",
+     "P3-S2-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P3-S2-C03",
+     "P3-S2-C04",
+     "P3-S1-C03",
+     "P3-S1-C11",
+     "P3-S1-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P3-S2-C03",
+     "P3-S1-C11",
+     "P3-S2-C04",
+     "P3-S1-C03",
+     "P3-S2-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   }
+  },
+  {
+   "query": "P3-S3-C06",
+   "player": "P3",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P3-S2-C01",
+     "P3-S2-C02",
+     "P3-S1-C06",
+     "P3-S1-C10",
+     "P3-S1-C01"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P3-S1-C07",
+     "P3-S2-C01",
+     "P3-S1-C01",
+     "P3-S1-C06",
+     "P3-S1-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P3-S1-C07",
+     "P3-S1-C01",
+     "P3-S1-C06",
+     "P3-S2-C01",
+     "P3-S1-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P3-S3-C07",
+   "player": "P3",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P3-S1-C07",
+     "P3-S1-C01",
+     "P3-S1-C10",
+     "P3-S2-C01",
+     "P3-S1-C06"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P3-S1-C01",
+     "P3-S1-C07",
+     "P3-S1-C06",
+     "P3-S1-C10",
+     "P3-S2-C01"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P3-S1-C01",
+     "P3-S1-C06",
+     "P3-S1-C07",
+     "P3-S1-C10",
+     "P3-S2-C01"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P3-S3-C08",
+   "player": "P3",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P3-S1-C02",
+     "P3-S1-C12",
+     "P3-S2-C10",
+     "P3-S2-C12",
+     "P3-S2-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "B": {
+    "top5": [
+     "P3-S1-C09",
+     "P3-S1-C02",
+     "P3-S2-C12",
+     "P3-S1-C12",
+     "P3-S1-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P3-S1-C02",
+     "P3-S1-C09",
+     "P3-S2-C12",
+     "P3-S1-C12",
+     "P3-S2-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   }
+  },
+  {
+   "query": "P3-S3-C09",
+   "player": "P3",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P3-S1-C11",
+     "P3-S2-C03",
+     "P3-S2-C04",
+     "P3-S2-C07",
+     "P3-S1-C03"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "B": {
+    "top5": [
+     "P3-S1-C03",
+     "P3-S2-C03",
+     "P3-S2-C04",
+     "P3-S1-C11",
+     "P3-S1-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P3-S2-C04",
+     "P3-S2-C03",
+     "P3-S1-C11",
+     "P3-S1-C03",
+     "P3-S1-C02"
+    ],
+    "p5": 0.8,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P3-S3-C10",
+   "player": "P3",
+   "stroke": "pull",
+   "mishit": true,
+   "A": {
+    "top5": [
+     "P3-S1-C10",
+     "P3-S2-C06",
+     "P3-S2-C08",
+     "P3-S1-C07",
+     "P3-S1-C01"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "B": {
+    "top5": [
+     "P3-S2-C08",
+     "P3-S2-C06",
+     "P3-S2-C02",
+     "P3-S1-C06",
+     "P3-S1-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P3-S2-C08",
+     "P3-S2-C06",
+     "P3-S2-C02",
+     "P3-S1-C06",
+     "P3-S1-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P3-S3-C11",
+   "player": "P3",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P3-S2-C07",
+     "P3-S2-C03",
+     "P3-S1-C11",
+     "P3-S1-C04",
+     "P3-S2-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "B": {
+    "top5": [
+     "P3-S1-C11",
+     "P3-S2-C04",
+     "P3-S1-C03",
+     "P3-S2-C03",
+     "P3-S2-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P3-S1-C11",
+     "P3-S1-C03",
+     "P3-S2-C04",
+     "P3-S2-C03",
+     "P3-S2-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P3-S3-C12",
+   "player": "P3",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P3-S1-C12",
+     "P3-S1-C02",
+     "P3-S2-C12",
+     "P3-S1-C08",
+     "P3-S2-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "B": {
+    "top5": [
+     "P3-S1-C02",
+     "P3-S1-C09",
+     "P3-S1-C12",
+     "P3-S2-C12",
+     "P3-S1-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P3-S1-C02",
+     "P3-S2-C12",
+     "P3-S1-C12",
+     "P3-S1-C09",
+     "P3-S1-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P4-S3-C01",
+   "player": "P4",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P4-S1-C02",
+     "P4-S2-C01",
+     "P4-S2-C07",
+     "P4-S1-C04",
+     "P4-S2-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P4-S1-C02",
+     "P4-S1-C04",
+     "P4-S2-C09",
+     "P4-S2-C07",
+     "P4-S2-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P4-S1-C02",
+     "P4-S1-C04",
+     "P4-S2-C09",
+     "P4-S2-C07",
+     "P4-S2-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P4-S3-C02",
+   "player": "P4",
+   "stroke": "drive",
+   "mishit": true,
+   "A": {
+    "top5": [
+     "P4-S1-C11",
+     "P4-S1-C01",
+     "P4-S1-C07",
+     "P4-S2-C10",
+     "P4-S1-C10"
+    ],
+    "p5": 0.6,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P4-S1-C11",
+     "P4-S1-C10",
+     "P4-S2-C10",
+     "P4-S1-C08",
+     "P4-S2-C11"
+    ],
+    "p5": 0.2,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P4-S1-C11",
+     "P4-S1-C10",
+     "P4-S1-C08",
+     "P4-S1-C01",
+     "P4-S1-C07"
+    ],
+    "p5": 0.6,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 0.6,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P4-S3-C03",
+   "player": "P4",
+   "stroke": "defence",
+   "mishit": true,
+   "A": {
+    "top5": [
+     "P4-S1-C03",
+     "P4-S1-C09",
+     "P4-S2-C12",
+     "P4-S2-C11",
+     "P4-S1-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "B": {
+    "top5": [
+     "P4-S1-C03",
+     "P4-S2-C11",
+     "P4-S2-C12",
+     "P4-S2-C10",
+     "P4-S2-C02"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "C": {
+    "top5": [
+     "P4-S1-C03",
+     "P4-S2-C12",
+     "P4-S2-C10",
+     "P4-S2-C11",
+     "P4-S1-C11"
+    ],
+    "p5": 0.8,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "C_held_out_batter": {
+    "p5": 0.8,
+    "coach3": 0.0,
+    "rr": 0.0
+   }
+  },
+  {
+   "query": "P4-S3-C04",
+   "player": "P4",
+   "stroke": "defence",
+   "mishit": true,
+   "A": {
+    "top5": [
+     "P4-S1-C09",
+     "P4-S2-C12",
+     "P4-S2-C11",
+     "P4-S2-C10",
+     "P4-S1-C03"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "B": {
+    "top5": [
+     "P4-S1-C03",
+     "P4-S2-C02",
+     "P4-S1-C09",
+     "P4-S2-C12",
+     "P4-S2-C11"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "C": {
+    "top5": [
+     "P4-S1-C09",
+     "P4-S1-C03",
+     "P4-S2-C12",
+     "P4-S2-C02",
+     "P4-S2-C11"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   }
+  },
+  {
+   "query": "P4-S3-C05",
+   "player": "P4",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P4-S2-C07",
+     "P4-S1-C04",
+     "P4-S1-C02",
+     "P4-S2-C09",
+     "P4-S2-C01"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P4-S1-C04",
+     "P4-S2-C09",
+     "P4-S1-C02",
+     "P4-S2-C07",
+     "P4-S2-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P4-S1-C04",
+     "P4-S2-C09",
+     "P4-S2-C07",
+     "P4-S1-C02",
+     "P4-S2-C08"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P4-S3-C06",
+   "player": "P4",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P4-S2-C04",
+     "P4-S2-C03",
+     "P4-S2-C05",
+     "P4-S2-C06",
+     "P4-S1-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P4-S2-C04",
+     "P4-S1-C07",
+     "P4-S1-C01",
+     "P4-S1-C05",
+     "P4-S2-C06"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P4-S2-C04",
+     "P4-S1-C05",
+     "P4-S1-C01",
+     "P4-S2-C06",
+     "P4-S1-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P4-S3-C07",
+   "player": "P4",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P4-S1-C02",
+     "P4-S2-C07",
+     "P4-S1-C04",
+     "P4-S2-C01",
+     "P4-S2-C09"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "B": {
+    "top5": [
+     "P4-S1-C02",
+     "P4-S1-C04",
+     "P4-S2-C07",
+     "P4-S2-C09",
+     "P4-S2-C01"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "C": {
+    "top5": [
+     "P4-S1-C02",
+     "P4-S1-C04",
+     "P4-S2-C07",
+     "P4-S2-C09",
+     "P4-S2-C01"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   }
+  },
+  {
+   "query": "P4-S3-C08",
+   "player": "P4",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P4-S2-C11",
+     "P4-S1-C09",
+     "P4-S2-C12",
+     "P4-S2-C10",
+     "P4-S1-C03"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "B": {
+    "top5": [
+     "P4-S1-C09",
+     "P4-S2-C12",
+     "P4-S2-C02",
+     "P4-S2-C11",
+     "P4-S2-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P4-S2-C12",
+     "P4-S2-C11",
+     "P4-S2-C02",
+     "P4-S1-C09",
+     "P4-S2-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P4-S3-C09",
+   "player": "P4",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P4-S2-C04",
+     "P4-S1-C05",
+     "P4-S2-C05",
+     "P4-S2-C03",
+     "P4-S2-C06"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P4-S1-C01",
+     "P4-S2-C04",
+     "P4-S1-C07",
+     "P4-S2-C06",
+     "P4-S1-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P4-S1-C01",
+     "P4-S2-C04",
+     "P4-S2-C06",
+     "P4-S1-C07",
+     "P4-S1-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P4-S3-C10",
+   "player": "P4",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P4-S2-C02",
+     "P4-S2-C11",
+     "P4-S1-C09",
+     "P4-S2-C12",
+     "P4-S2-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "B": {
+    "top5": [
+     "P4-S1-C09",
+     "P4-S2-C12",
+     "P4-S2-C02",
+     "P4-S2-C11",
+     "P4-S2-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P4-S1-C09",
+     "P4-S2-C02",
+     "P4-S2-C12",
+     "P4-S2-C10",
+     "P4-S2-C11"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P4-S3-C11",
+   "player": "P4",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P4-S1-C02",
+     "P4-S2-C07",
+     "P4-S1-C04",
+     "P4-S2-C08",
+     "P4-S2-C09"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P4-S2-C09",
+     "P4-S2-C08",
+     "P4-S1-C04",
+     "P4-S2-C07",
+     "P4-S1-C02"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P4-S2-C08",
+     "P4-S2-C09",
+     "P4-S1-C02",
+     "P4-S1-C04",
+     "P4-S2-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P4-S3-C12",
+   "player": "P4",
+   "stroke": "drive",
+   "mishit": true,
+   "A": {
+    "top5": [
+     "P4-S1-C11",
+     "P4-S1-C03",
+     "P4-S2-C10",
+     "P4-S1-C07",
+     "P4-S2-C11"
+    ],
+    "p5": 0.4,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "B": {
+    "top5": [
+     "P4-S1-C03",
+     "P4-S2-C02",
+     "P4-S1-C11",
+     "P4-S2-C12",
+     "P4-S2-C11"
+    ],
+    "p5": 0.2,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "C": {
+    "top5": [
+     "P4-S1-C11",
+     "P4-S2-C12",
+     "P4-S2-C02",
+     "P4-S1-C03",
+     "P4-S1-C09"
+    ],
+    "p5": 0.2,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "C_held_out_batter": {
+    "p5": 0.2,
+    "coach3": 0.0,
+    "rr": 0.0
+   }
+  },
+  {
+   "query": "P5-S3-C01",
+   "player": "P5",
+   "stroke": "pull",
+   "mishit": true,
+   "A": {
+    "top5": [
+     "P5-S1-C11",
+     "P5-S1-C10",
+     "P5-S2-C09",
+     "P5-S1-C07",
+     "P5-S1-C06"
+    ],
+    "p5": 0.8,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P5-S1-C11",
+     "P5-S2-C12",
+     "P5-S1-C07",
+     "P5-S2-C09",
+     "P5-S1-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P5-S1-C11",
+     "P5-S2-C12",
+     "P5-S1-C07",
+     "P5-S2-C09",
+     "P5-S1-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P5-S3-C02",
+   "player": "P5",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P5-S2-C11",
+     "P5-S2-C08",
+     "P5-S1-C06",
+     "P5-S2-C01",
+     "P5-S1-C09"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "B": {
+    "top5": [
+     "P5-S2-C08",
+     "P5-S1-C06",
+     "P5-S2-C01",
+     "P5-S1-C09",
+     "P5-S2-C11"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P5-S2-C08",
+     "P5-S1-C06",
+     "P5-S2-C01",
+     "P5-S1-C09",
+     "P5-S2-C11"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P5-S3-C03",
+   "player": "P5",
+   "stroke": "defence",
+   "mishit": true,
+   "A": {
+    "top5": [
+     "P5-S1-C08",
+     "P5-S2-C04",
+     "P5-S1-C04",
+     "P5-S2-C06",
+     "P5-S2-C02"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "B": {
+    "top5": [
+     "P5-S1-C04",
+     "P5-S1-C03",
+     "P5-S1-C08",
+     "P5-S2-C04",
+     "P5-S2-C06"
+    ],
+    "p5": 0.8,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P5-S1-C04",
+     "P5-S1-C03",
+     "P5-S2-C04",
+     "P5-S1-C08",
+     "P5-S2-C03"
+    ],
+    "p5": 0.6,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 0.8,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P5-S3-C04",
+   "player": "P5",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P5-S1-C10",
+     "P5-S2-C09",
+     "P5-S1-C12",
+     "P5-S2-C10",
+     "P5-S1-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P5-S2-C09",
+     "P5-S1-C10",
+     "P5-S1-C12",
+     "P5-S2-C10",
+     "P5-S1-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P5-S1-C10",
+     "P5-S2-C09",
+     "P5-S2-C10",
+     "P5-S1-C12",
+     "P5-S1-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P5-S3-C05",
+   "player": "P5",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P5-S1-C08",
+     "P5-S2-C04",
+     "P5-S2-C06",
+     "P5-S2-C05",
+     "P5-S1-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "B": {
+    "top5": [
+     "P5-S1-C08",
+     "P5-S2-C04",
+     "P5-S1-C04",
+     "P5-S1-C03",
+     "P5-S2-C06"
+    ],
+    "p5": 0.8,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "C": {
+    "top5": [
+     "P5-S1-C08",
+     "P5-S2-C04",
+     "P5-S1-C04",
+     "P5-S1-C03",
+     "P5-S2-C06"
+    ],
+    "p5": 0.8,
+    "coach3": 0.0,
+    "rr": 0.0
+   },
+   "C_held_out_batter": {
+    "p5": 0.8,
+    "coach3": 0.0,
+    "rr": 0.0
+   }
+  },
+  {
+   "query": "P5-S3-C06",
+   "player": "P5",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P5-S2-C04",
+     "P5-S2-C05",
+     "P5-S2-C02",
+     "P5-S1-C08",
+     "P5-S2-C06"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P5-S2-C04",
+     "P5-S1-C08",
+     "P5-S2-C06",
+     "P5-S2-C05",
+     "P5-S1-C01"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P5-S2-C04",
+     "P5-S1-C08",
+     "P5-S2-C06",
+     "P5-S2-C05",
+     "P5-S1-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P5-S3-C07",
+   "player": "P5",
+   "stroke": "drive",
+   "mishit": true,
+   "A": {
+    "top5": [
+     "P5-S2-C03",
+     "P5-S1-C03",
+     "P5-S2-C04",
+     "P5-S1-C05",
+     "P5-S1-C08"
+    ],
+    "p5": 0.6,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P5-S2-C03",
+     "P5-S1-C03",
+     "P5-S1-C04",
+     "P5-S2-C04",
+     "P5-S1-C08"
+    ],
+    "p5": 0.4,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P5-S2-C03",
+     "P5-S1-C03",
+     "P5-S2-C04",
+     "P5-S1-C08",
+     "P5-S1-C04"
+    ],
+    "p5": 0.4,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 0.4,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P5-S3-C08",
+   "player": "P5",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P5-S2-C11",
+     "P5-S2-C01",
+     "P5-S1-C06",
+     "P5-S2-C08",
+     "P5-S1-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P5-S2-C01",
+     "P5-S2-C11",
+     "P5-S1-C05",
+     "P5-S1-C09",
+     "P5-S1-C06"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P5-S2-C01",
+     "P5-S1-C05",
+     "P5-S1-C09",
+     "P5-S2-C11",
+     "P5-S1-C06"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P5-S3-C09",
+   "player": "P5",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P5-S2-C09",
+     "P5-S1-C10",
+     "P5-S1-C07",
+     "P5-S2-C10",
+     "P5-S1-C12"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P5-S2-C09",
+     "P5-S1-C10",
+     "P5-S1-C12",
+     "P5-S2-C10",
+     "P5-S1-C07"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P5-S2-C10",
+     "P5-S1-C10",
+     "P5-S2-C09",
+     "P5-S1-C12",
+     "P5-S2-C12"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   }
+  },
+  {
+   "query": "P5-S3-C10",
+   "player": "P5",
+   "stroke": "defence",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P5-S2-C05",
+     "P5-S1-C04",
+     "P5-S2-C02",
+     "P5-S2-C04",
+     "P5-S1-C02"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P5-S2-C06",
+     "P5-S2-C04",
+     "P5-S2-C05",
+     "P5-S1-C08",
+     "P5-S1-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P5-S2-C06",
+     "P5-S2-C04",
+     "P5-S2-C05",
+     "P5-S1-C08",
+     "P5-S1-C04"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P5-S3-C11",
+   "player": "P5",
+   "stroke": "drive",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P5-S2-C08",
+     "P5-S2-C11",
+     "P5-S1-C09",
+     "P5-S2-C01",
+     "P5-S1-C06"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "B": {
+    "top5": [
+     "P5-S2-C08",
+     "P5-S1-C06",
+     "P5-S2-C01",
+     "P5-S1-C09",
+     "P5-S2-C11"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C": {
+    "top5": [
+     "P5-S2-C08",
+     "P5-S1-C06",
+     "P5-S2-C01",
+     "P5-S1-C09",
+     "P5-S1-C05"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "query": "P5-S3-C12",
+   "player": "P5",
+   "stroke": "pull",
+   "mishit": false,
+   "A": {
+    "top5": [
+     "P5-S2-C09",
+     "P5-S1-C10",
+     "P5-S1-C12",
+     "P5-S1-C07",
+     "P5-S2-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "B": {
+    "top5": [
+     "P5-S2-C09",
+     "P5-S1-C10",
+     "P5-S1-C12",
+     "P5-S1-C07",
+     "P5-S2-C10"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   },
+   "C": {
+    "top5": [
+     "P5-S1-C10",
+     "P5-S2-C09",
+     "P5-S2-C10",
+     "P5-S2-C12",
+     "P5-S1-C12"
+    ],
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 1.0
+   },
+   "C_held_out_batter": {
+    "p5": 1.0,
+    "coach3": 1.0,
+    "rr": 0.5
+   }
+  }
+ ]
+}
