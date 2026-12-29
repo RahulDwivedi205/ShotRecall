@@ -106,3 +106,22 @@ def test_unusable_browser_poses_are_rejected_with_advice(client, monkeypatch):
     empty = [[[0.0, 0.0, 0.0]] * 13] * 60  # MediaPipe found nobody
     body = client.post(f"/clips/{r['clip']['id']}/pose", headers=h, json={"fps": 30, "aspect": 1.78, "frames": empty}).json()
     assert body["status"] == "rejected" and body["error"]
+
+
+def test_precheck_explains_how_to_film_without_storing_anything(client, demo):
+    track = client.get(f"/clips/{demo['featured']}/pose", headers=demo["headers"]).json()
+    h, _ = _browser_user(client)
+    good = client.post("/clips/precheck", headers=h, json={"fps": track["fps"], "aspect": track["aspect"],
+                                                            "frames": track["frames"]}).json()
+    assert good["usable"] and good["problems"] == [] and good["capture"]["detected"] > 0.9
+
+    # the same swing, shrunk into the corner of a portrait frame
+    small = [[[x * 0.25, y * 0.25, v] for x, y, v in f] for f in track["frames"]]
+    bad = client.post("/clips/precheck", headers=h, json={"fps": 30, "aspect": 0.56, "frames": small}).json()
+    codes = {a["code"] for a in bad["advice"]}
+    assert {"too_small", "portrait"} <= codes
+
+
+def test_indexing_stores_filming_advice_with_the_quality_report(client, demo):
+    clip = client.get(f"/clips/{demo['featured']}", headers=demo["headers"]).json()
+    assert "advice" in clip["quality"] and "capture" in clip["quality"]

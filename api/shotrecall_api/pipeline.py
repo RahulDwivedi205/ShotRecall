@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from shotrecall_ml import __version__ as ml_version
+from shotrecall_ml.capture import capture_advice
 from shotrecall_ml.features import extract_features
 from sqlalchemy.orm import Session
 
@@ -41,7 +42,8 @@ def index_clip(db: Session, clip: Clip) -> None:
 
     f = extract_features(clip.id, track, fps, user.handedness if user else "R")
     clip.fps, clip.n_frames, clip.aspect = fps, int(track.shape[0]), aspect
-    clip.quality = f.quality.to_dict()
+    tips, stats = capture_advice(track, fps, aspect)
+    clip.quality = {**f.quality.to_dict(), "advice": [t.to_dict() for t in tips], "capture": stats}
     clip.events = f.events.to_dict()
     clip.model_version = version
     clip.status = "ready" if f.quality.usable else "rejected"

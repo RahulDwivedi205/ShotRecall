@@ -19,6 +19,9 @@ export const POSE_MODEL = `mediapipe-web-${VERSION}/pose_landmarker_lite`;
 
 export type PoseTrack = { fps: number; aspect: number; frames: number[][][]; model: string };
 
+/** What the camera saw: the frame where the most joints were found, as a small JPEG. */
+export type Snapshot = { url: string; frame: number };
+
 type Vision = typeof import("@mediapipe/tasks-vision");
 let runtime: Promise<{ vision: Vision; fileset: Awaited<ReturnType<Vision["FilesetResolver"]["forVisionTasks"]>> }> | null = null;
 let delegate: "GPU" | "CPU" = "GPU";
@@ -58,7 +61,10 @@ function once(el: HTMLVideoElement, event: string, ms = 15000): Promise<void> {
 }
 
 /** Step through the video at 30 fps and record the 13 joints in every frame. */
-export async function extractPose(file: File, onProgress?: (fraction: number) => void): Promise<PoseTrack> {
+export async function extractPose(
+  file: File,
+  onProgress?: (fraction: number) => void,
+): Promise<PoseTrack & { snapshot: Snapshot | null }> {
   const model = await newLandmarker();
   const url = URL.createObjectURL(file);
   const video = document.createElement("video");
@@ -74,6 +80,10 @@ export async function extractPose(file: File, onProgress?: (fraction: number) =>
     const aspect = w / h;
     const n = Math.max(1, Math.floor(duration * SAMPLE_FPS));
     const frames: number[][][] = [];
+    const canvas = document.createElement("canvas");
+    canvas.width = 480;
+    canvas.height = Math.round(480 / aspect);
+    let best = { seen: -1, frame: -1 };
     for (let i = 0; i < n; i++) {
       const t = Math.min(i / SAMPLE_FPS, duration - 0.001);
       if (Math.abs(video.currentTime - t) > 1e-4) {
@@ -89,10 +99,16 @@ export async function extractPose(file: File, onProgress?: (fraction: number) =>
           return lm ? [round(lm.x * aspect), round(lm.y), round(lm.visibility ?? 1)] : [0, 0, 0];
         }),
       );
+      const seen = lms ? MEDIAPIPE_INDEX.filter((idx) => (lms[idx]?.visibility ?? 0) >= 0.5).length : 0;
+      if (seen > best.seen) {
+        best = { seen, frame: i };
+        canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
+      }
       if (i % 5 === 0) onProgress?.(i / n);
     }
     onProgress?.(1);
-    return { fps: SAMPLE_FPS, aspect, frames, model: POSE_MODEL };
+    const snapshot = best.frame >= 0 ? { url: canvas.toDataURL("image/jpeg", 0.8), frame: best.frame } : null;
+    return { fps: SAMPLE_FPS, aspect, frames, model: POSE_MODEL, snapshot };
   } finally {
     model.close();
     video.removeAttribute("src");

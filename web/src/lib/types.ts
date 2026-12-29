@@ -24,6 +24,7 @@ export type Clip = {
     usable: boolean;
     visibility: Record<string, number>;
     problems: string[];
+    advice?: { code: string; message: string }[];
   } | null;
   events: {
     plant_frame: number | null;

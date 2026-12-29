@@ -168,3 +168,19 @@ table.data tr.best td { background: var(--mint); }
   .scrubber { flex-wrap: wrap; }
   .grid.cols-5 { grid-template-columns: 1fr 1fr; }
 }
+
+/* capture guide + pre-upload check */
+.guide { display: grid; grid-template-columns: minmax(0, 260px) 1fr; gap: 24px; text-align: left; background: white; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.guide-art { display: grid; gap: 10px; }
+.guide-art svg { width: 100%; height: auto; display: block; }
+.guide-tips { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 6px; }
+.precheck { display: grid; grid-template-columns: 200px 1fr; gap: 16px; text-align: left; padding: 14px; border-radius: 12px; background: white; border: 1px solid var(--line); margin-top: 12px; }
+.precheck.bad { border-color: #e7b9ad; background: #fff8f5; }
+.precheck.ok { border-color: #b9dcc9; }
+.precheck canvas { width: 100%; height: auto; border-radius: 8px; background: var(--panel); }
+.precheck-empty { display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 8px; background: var(--panel); color: #cfe0da; font-size: 13px; }
+.precheck-problem { margin: 0 0 4px; color: #7a2b1c; }
+@media (max-width: 720px) {
+  .guide, .precheck { grid-template-columns: 1fr; }
+}
+.linkish { background: none; border: 0; padding: 0; color: var(--green); text-decoration: underline; cursor: pointer; }

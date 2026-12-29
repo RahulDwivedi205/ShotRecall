@@ -8,7 +8,9 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from shotrecall_ml import __version__ as ml_version
-from shotrecall_ml.skeleton import JOINTS
+from shotrecall_ml.capture import capture_advice
+from shotrecall_ml.features import extract_features
+from shotrecall_ml.skeleton import BONES, JOINTS
 
 from .. import index, jobs, pipeline, serialize
 from ..config import get_settings
@@ -107,6 +109,31 @@ def create_clip(session_id: str, body: NewClip, user: User = Depends(current_use
     return {"clip": serialize.clip(clip, s), "duplicate": False, "upload_url": url}
 
 
+def _track(body: PoseUpload) -> np.ndarray:
+    joints = len(JOINTS)
+    if any(len(f) != joints or any(len(j) != 3 for j in f) for f in body.frames):
+        raise HTTPException(422, f"Each frame needs {joints} joints of (x, y, visibility).")
+    track = np.asarray(body.frames, dtype=np.float32)
+    if not np.isfinite(track).all():
+        raise HTTPException(422, "The pose track contains invalid numbers.")
+    return track
+
+
+@router.post("/clips/precheck")
+def precheck(body: PoseUpload, session_id: str | None = None, user: User = Depends(current_user),
+             db: Session = Depends(get_db)):
+    """Run the quality gate and filming advice on a track the browser read, before any upload.
+
+    Nothing is stored. The web app skips uploading videos that would be rejected anyway.
+    """
+    track = _track(body)
+    batter = db.get(User, owned_session(db, user, session_id).user_id) if session_id else user
+    f = extract_features("precheck", track, body.fps, batter.handedness)
+    tips, stats = capture_advice(track, body.fps, body.aspect)
+    return {"usable": f.quality.usable, "problems": f.quality.problems, "advice": [t.to_dict() for t in tips],
+            "capture": stats, "bones": [[JOINTS.index(a), JOINTS.index(b)] for a, b in BONES]}
+
+
 @router.post("/clips/{clip_id}/pose")
 def upload_pose(clip_id: str, body: PoseUpload, user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Browser upload mode: store the browser's pose track, then index it like any other clip."""
@@ -115,13 +142,7 @@ def upload_pose(clip_id: str, body: PoseUpload, user: User = Depends(current_use
         raise HTTPException(409, "This clip is indexed on the server, not in the browser.")
     if clip.status != "pending_upload":
         raise HTTPException(409, "This clip is already indexed.")
-    joints = len(JOINTS)
-    if any(len(f) != joints or any(len(j) != 3 for j in f) for f in body.frames):
-        raise HTTPException(422, f"Each frame needs {joints} joints of (x, y, visibility).")
-    track = np.asarray(body.frames, dtype=np.float32)
-    if not np.isfinite(track).all():
-        raise HTTPException(422, "The pose track contains invalid numbers.")
-
+    track = _track(body)
     clip.pose_key = f"poses/{user.id}/{clip.id}.npz"
     save_pose(get_storage(), clip.pose_key, track, body.fps, body.aspect)
     clip.playback_key = clip.video_key

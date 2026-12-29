@@ -25,9 +25,12 @@ export default function Library() {
   const [form, setForm] = useState({ label: "", recorded_on: new Date().toISOString().slice(0, 10) });
   const [openUpload, setOpenUpload] = useState<string | null>(null);
   const [uploads, setUploads] = useState(true);
+  const [mode, setMode] = useState<"server" | "browser">("server");
 
   useEffect(() => {
-    api<{ video_uploads: boolean }>("/health", { auth: false }).then((h) => setUploads(h.video_uploads)).catch(() => {});
+    api<{ video_uploads: boolean; upload_mode?: "server" | "browser" }>("/health", { auth: false })
+      .then((h) => { setUploads(h.video_uploads); setMode(h.upload_mode ?? "server"); })
+      .catch(() => {});
   }, []);
 
   const load = useCallback(async () => {
@@ -138,7 +141,7 @@ export default function Library() {
               {!user.demo && <button className="btn danger small" onClick={() => removeSession(s)}>Delete session</button>}
             </div>
           </div>
-          {openUpload === s.id && <div style={{ marginBottom: 16 }}><Uploader sessionId={s.id} onDone={load} /></div>}
+          {openUpload === s.id && <div style={{ marginBottom: 16 }}><Uploader sessionId={s.id} mode={mode} onDone={load} /></div>}
           <div className="grid cols-5">
             {s.clips.map((c) => (
               <div key={c.id} className="result">
@@ -148,7 +151,10 @@ export default function Library() {
                   </Link>
                 ) : (
                   <div className="thumb" style={{ aspectRatio: "1.2", display: "grid", placeItems: "center", color: "#cfe0da", padding: 12, fontSize: 13 }}>
-                    {c.error ?? "Waiting for pose extraction"}
+                    <span>
+                      {c.error ?? "Waiting for pose extraction"}
+                      {c.quality?.advice?.[0] && <span style={{ display: "block", marginTop: 6, color: "#c6f26b" }}>Tip: {c.quality.advice[0].message}</span>}
+                    </span>
                   </div>
                 )}
                 <strong>{c.title}</strong>
