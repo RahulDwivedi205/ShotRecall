@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import serialize
+from .. import jobs, serialize
 from ..config import get_settings
 from ..db import get_db
 from ..deps import current_user
@@ -77,7 +77,15 @@ def me(user: User = Depends(current_user)):
 def update_me(body: Profile, user: User = Depends(current_user), db: Session = Depends(get_db)):
     if body.name is not None:
         user.name = body.name.strip()
-    if body.handedness is not None:
+    reindex = 0
+    if body.handedness is not None and body.handedness != user.handedness:
+        # Canonical poses, foot-plant sides and features all depend on the batting hand.
         user.handedness = body.handedness
+        db.commit()
+        for clip in db.scalars(select(Clip).where(Clip.user_id == user.id, Clip.status.in_(("ready", "rejected")))):
+            jobs.enqueue(db, clip)
+            reindex += 1
+        if get_settings().jobs_inline:
+            jobs.run_pending(db)
     db.commit()
-    return serialize.user(user)
+    return {**serialize.user(user), "reindexing": reindex}

@@ -38,3 +38,12 @@ def test_other_users_cannot_see_demo_clips(client, demo):
     assert client.get(f"/clips/{demo['featured']}", headers=h).status_code == 404
     assert client.get(f"/clips/{demo['featured']}/similar", headers=h).status_code == 404
     assert client.get("/clips", headers={}).status_code == 401
+
+
+def test_changing_batting_hand_reindexes_clips(client):
+    r = client.post("/auth/signup", json={"email": "lefty@example.com", "name": "L", "password": "longenough1"})
+    h = {"Authorization": f"Bearer {r.json()['token']}"}
+    same = client.patch("/auth/me", headers=h, json={"handedness": "R"}).json()
+    assert same["reindexing"] == 0
+    changed = client.patch("/auth/me", headers=h, json={"handedness": "L"}).json()
+    assert changed["handedness"] == "L"
