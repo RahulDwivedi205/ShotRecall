@@ -6,11 +6,17 @@ A search engine for cricket practice videos. A batter picks one clip, ShotRecall
 
 > The demo account uses **synthetic pose tracks**, not real players. The pipeline also accepts real side-on phone video (MediaPipe pose extraction). See [the evaluation](docs/evaluation/results.md) and [what changed from the brief](docs/brief-review.md).
 
+![Compare two swings, synced at the front-foot landing](docs/screenshots/3-compare.png)
+
 ## The 45-second demo
 
 1. **Choose a clip.** *Open the demo* lands on a preloaded drive and shows the five closest clips from other sessions, each with a date and a preview.
 2. **Compare two swings.** Scrub both together, synced at the front-foot landing (motion sync, using DTW). Switch to *real time* to see whether the tempo changed. If the sync is off, correct it frame by frame.
 3. **Close the loop.** Mark a match as not relevant, pin a note to a frame, then open the read-only review link as a teammate.
+
+| Five closest swings | Read-only review link | Library |
+|---|---|---|
+| ![Search](docs/screenshots/2-search.png) | ![Review](docs/screenshots/4-review.png) | ![Library](docs/screenshots/7-library.png) |
 
 ## How it searches
 
@@ -32,6 +38,14 @@ Before search, every track is **canonicalised**: left-handers are mirrored, the 
 | C · Trained ranker | 95% | 88% | 0.79 |
 
 Only 52 of the 59 queries have *any* coach-approved clip to find (88%), so B finds one in the top three whenever one exists. Reproduce with `shotrecall eval`. Held-out-batter results, the breakdown by stroke and batter, and the rejected clips are in [docs/evaluation/results.md](docs/evaluation/results.md).
+
+### Learning from feedback
+
+"Useful" and "Not relevant" clicks are stored as labelled pairs. `python -m shotrecall_api.train` retrains ranker C on them (with the synthetic coach pairs as a prior). The new ranker is kept only if its held-out AUC beats method B's, using grouped cross-validation so pairs from one query never appear on both sides of a split.
+
+### The pilot
+
+The brief's first milestone is a manual pilot, not a model. The **Pilot** page times each teammate finding three comparable clips their usual way and with ShotRecall, alternating the order. It records whether each player returns with new footage within 7 days and applies the decision rule: fewer than 3 of 5 returning means interview before adding features. See [docs/pilot.md](docs/pilot.md).
 
 ## Architecture
 
@@ -72,6 +86,8 @@ docker compose -f infra/compose.yaml up --build
 docker compose -f infra/compose.yaml exec api python -m shotrecall_api.seed
 ```
 
+The container image includes FFmpeg and MediaPipe. Real uploads are transcoded, pose-extracted and quality-gated in the worker.
+
 ## Command line
 
 ```bash
@@ -83,7 +99,7 @@ python -m shotrecall_ml.cli eval                           # full protocol -> do
 ## Tests
 
 ```bash
-pytest -q ml/tests api/tests    # 33 tests: normalisation, DTW, events, search, uploads, links, deletion
+pytest -q ml/tests api/tests    # 42 tests: normalisation, DTW, events, search, uploads, links, deletion, retraining, pilot
 cd web && npm run build         # type-check and build
 ```
 
