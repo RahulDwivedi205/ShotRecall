@@ -43,21 +43,28 @@ def _owned(db: Session, user: User, pid: str) -> PilotParticipant:
 
 
 def app_time_to_three(db: Session, user_id: str) -> list[float]:
-    """Seconds from opening a search to opening the third comparison for that query (app-measured)."""
+    """Seconds from opening a search to opening the third comparison for that query (app-measured).
+
+    Each new search for a query restarts its clock, so a search revisited days
+    later is timed from that visit, not from the first one.
+    """
     events = db.scalars(select(UsageEvent).where(
         UsageEvent.user_id == user_id, UsageEvent.kind.in_(("search_opened", "comparison_opened")))
         .order_by(UsageEvent.created_at)).all()
-    opened: dict[str, object] = {}
-    comparisons: dict[str, list] = defaultdict(list)
+    started: dict[str, object] = {}
+    count: dict[str, int] = defaultdict(int)
+    out: list[float] = []
     for e in events:
         q = (e.payload or {}).get("query")
         if not q:
             continue
         if e.kind == "search_opened":
-            opened.setdefault(q, e.created_at)
-        elif q in opened:
-            comparisons[q].append(e.created_at)
-    return [(times[2] - opened[q]).total_seconds() for q, times in comparisons.items() if len(times) >= 3]
+            started[q], count[q] = e.created_at, 0
+        elif q in started:
+            count[q] += 1
+            if count[q] == 3:
+                out.append((e.created_at - started[q]).total_seconds())
+    return out
 
 
 def _median(xs: list[float]) -> float | None:

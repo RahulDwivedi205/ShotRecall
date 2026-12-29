@@ -41,3 +41,22 @@ def test_participants_are_private(client):
     pid = client.post("/pilot/participants", headers=a, json={"name": "X"}).json()["id"]
     assert client.patch(f"/pilot/participants/{pid}", headers=b, json={"returned": True}).status_code == 404
     assert client.get("/pilot", headers=b).json()["participants"] == []
+
+
+def test_a_new_search_restarts_the_clock(client):
+    from datetime import timedelta
+
+    from shotrecall_api.db import SessionLocal
+    from shotrecall_api.models import UsageEvent, User, now
+
+    h = _h(client, "pilot6@example.com")
+    uid = client.get("/auth/me", headers=h).json()["id"]
+    t0 = now() - timedelta(days=2)
+    with SessionLocal() as db:
+        db.add(UsageEvent(user_id=uid, kind="search_opened", payload={"query": "q"}, created_at=t0))
+        db.add(UsageEvent(user_id=uid, kind="search_opened", payload={"query": "q"}, created_at=t0 + timedelta(days=1)))
+        for s in (10, 20, 30):
+            db.add(UsageEvent(user_id=uid, kind="comparison_opened", payload={"query": "q"},
+                              created_at=t0 + timedelta(days=1, seconds=s)))
+        db.commit()
+    assert client.get("/pilot", headers=h).json()["summary"]["app_measured_time_to_three"] == 30.0
