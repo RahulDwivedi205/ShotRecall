@@ -38,7 +38,7 @@ class NewLink(BaseModel):
 
 def full(db: Session, cmp: Comparison, show_video: bool = True) -> dict:
     q, m = db.get(Clip, cmp.query_clip_id), db.get(Clip, cmp.match_clip_id)
-    user = db.get(__import__("shotrecall_api.models", fromlist=["User"]).User, cmp.user_id)
+    user = db.get(User, cmp.user_id)
     return serialize.comparison(cmp, q, m, index.alignment(q, m, user.handedness), show_video)
 
 
@@ -58,7 +58,7 @@ def create(body: NewComparison, user: User = Depends(current_user), db: Session 
     q, m = owned_clip(db, user, body.query_clip_id), owned_clip(db, user, body.match_clip_id)
     if q.id == m.id:
         raise HTTPException(422, "Pick two different clips.")
-    if "ready" not in {q.status} or m.status != "ready":
+    if q.status != "ready" or m.status != "ready":
         raise HTTPException(409, "Both clips must be indexed first.")
     cmp = db.scalar(select(Comparison).where(Comparison.user_id == user.id, Comparison.query_clip_id == q.id,
                                              Comparison.match_clip_id == m.id))
