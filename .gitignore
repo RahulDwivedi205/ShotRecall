@@ -11,3 +11,4 @@ web/next-env.d.ts
 *.egg-info/
 .DS_Store
 ml/.cache/
+web/AGENTS.md
