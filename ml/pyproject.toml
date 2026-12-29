@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shotrecall-ml"
+version = "0.1.0"
+description = "Pose-based retrieval of similar cricket strokes"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+train = ["scikit-learn>=1.4"]
+pose = ["mediapipe>=0.10.30", "opencv-python-headless>=4.9"]
+dev = ["pytest>=8", "scikit-learn>=1.4"]
+
+[project.scripts]
+shotrecall = "shotrecall_ml.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["shotrecall_ml*"]
