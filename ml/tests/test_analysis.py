@@ -24,10 +24,13 @@ def test_foot_plant_within_three_frames_for_most_clips(dataset):
         if m.failure:
             continue
         f = extract_features(m.clip_id, tracks[m.clip_id], m.fps, m.handedness)
+        if f.events.plant_frame is None:  # no clear stride: reported, not guessed
+            errors.append(99)
+            continue
         errors.append(abs(f.events.plant_frame - m.plant_frame))
         sides.append(f.events.plant_side == ("back" if m.stroke == "pull" else "front"))
     assert np.mean(np.array(errors) <= 3) > 0.85
-    assert np.mean(sides) > 0.95
+    assert np.mean(sides) > 0.97
 
 
 def test_static_clip_has_too_little_motion(dataset):
