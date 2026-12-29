@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { PosePreview } from "@/components/PosePreview";
 import { StatusPill } from "@/components/StatusPill";
+import { HandToggle } from "@/components/HandToggle";
 import { Uploader } from "@/components/Uploader";
 import { api } from "@/lib/api";
 import { useRequireAuth } from "@/lib/useAuth";
-import type { Clip, Session } from "@/lib/types";
+import type { Clip, Session, User } from "@/lib/types";
 
 type SessionDetail = Session & { clips: Clip[] };
 
@@ -16,7 +17,9 @@ function fmtDate(iso: string) {
 }
 
 export default function Library() {
-  const user = useRequireAuth();
+  const authed = useRequireAuth();
+  const [user, setUser] = useState<User | null>(null);
+  useEffect(() => setUser(authed), [authed]);
   const [sessions, setSessions] = useState<SessionDetail[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ label: "", recorded_on: new Date().toISOString().slice(0, 10) });
@@ -49,6 +52,12 @@ export default function Library() {
     load();
   }
 
+  async function removeSession(s: SessionDetail) {
+    if (!confirm(`Delete "${s.label}" and its ${s.clips.length} clips? This removes videos, poses, notes and links.`)) return;
+    await api(`/sessions/${s.id}`, { method: "DELETE" });
+    load();
+  }
+
   async function remove(clip: Clip) {
     if (!confirm(`Delete "${clip.title}" and everything derived from it?`)) return;
     await api(`/clips/${clip.id}`, { method: "DELETE" });
@@ -68,8 +77,11 @@ export default function Library() {
     <main>
       <div className="row">
         <div>
-          <p className="kicker">{user.name} · {user.handedness === "L" ? "left" : "right"}-handed</p>
+          <p className="kicker">{user.name}</p>
           <h2 className="display">Your sessions</h2>
+          <div style={{ marginTop: 10 }}>
+            <HandToggle user={user} onChange={(u) => { setUser(u); load(); }} />
+          </div>
         </div>
         <form onSubmit={createSession} className="btn-row">
           <input className="input" style={{ width: 220 }} placeholder="New session, e.g. Nets 04" value={form.label}
@@ -95,9 +107,12 @@ export default function Library() {
               <h3 style={{ margin: 0 }}>{s.label}</h3>
               <span className="mono muted" style={{ fontSize: 13 }}>{fmtDate(s.recorded_on)} · {s.camera_label} · {s.clips.length} clips</span>
             </div>
-            <button className="btn ghost small" onClick={() => setOpenUpload(openUpload === s.id ? null : s.id)}>
-              {openUpload === s.id ? "Close" : "Upload clips"}
-            </button>
+            <div className="btn-row">
+              <button className="btn ghost small" onClick={() => setOpenUpload(openUpload === s.id ? null : s.id)}>
+                {openUpload === s.id ? "Close" : "Upload clips"}
+              </button>
+              <button className="btn danger small" onClick={() => removeSession(s)}>Delete session</button>
+            </div>
           </div>
           {openUpload === s.id && <div style={{ marginBottom: 16 }}><Uploader sessionId={s.id} onDone={load} /></div>}
           <div className="grid cols-5">
