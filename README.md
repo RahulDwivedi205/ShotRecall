@@ -1,1 +1,94 @@
 # ShotRecall
+
+**Pick a shot. Find your five closest swings.**
+
+A search engine for cricket practice videos. A batter picks one clip, ShotRecall finds the most similar movements from earlier sessions, and the batter sends a synchronised comparison to a coach.
+
+> The demo account uses **synthetic pose tracks**, not real players. The pipeline also accepts real side-on phone video (MediaPipe pose extraction). See [the evaluation](docs/evaluation/results.md) and [what changed from the brief](docs/brief-review.md).
+
+## The 45-second demo
+
+1. **Choose a clip.** *Open the demo* lands on a preloaded drive and shows the five closest clips from other sessions, each with a date and a preview.
+2. **Compare two swings.** Scrub both together, synced at the front-foot landing (motion sync, using DTW). Switch to *real time* to see whether the tempo changed. If the sync is off, correct it frame by frame.
+3. **Close the loop.** Mark a match as not relevant, pin a note to a frame, then open the read-only review link as a teammate.
+
+## How it searches
+
+| Method | What it does | Status |
+|---|---|---|
+| A · Mean pose | Hip-centred, torso-scaled average pose, compared by cosine distance | Baseline |
+| **B · Joint paths** | Masked multivariate DTW over the wrist, knee, ankle and shoulder paths, so the same movement at a different speed still matches. Hidden joints are ignored, not penalised | **Default** |
+| C · Trained ranker | Regularised logistic regression on per-joint path distances, angle differences and the speed ratio | Kept only if it beats B (on synthetic data it does not) |
+
+Before search, every track is **canonicalised**: left-handers are mirrored, the camera side is normalised, and the origin is the stance hip with one unit = one torso length. A **quality gate** rejects clips where the wrists or ankles are hidden, with a message saying how to re-film. The **foot plant** is detected automatically and can be corrected by hand. The bat itself is not tracked: the wrist path stands in for it.
+
+### Results on synthetic data (held-out session 3)
+
+| Method | Same stroke in top 5 | Coach-approved in top 3 | MRR |
+|---|---|---|---|
+| Random clips with the same stroke tag | 100% | 61% | 0.46 |
+| A · Mean pose | 96% | 85% | 0.68 |
+| **B · Joint paths** | 95% | **88%** | **0.83** |
+| C · Trained ranker | 95% | 88% | 0.79 |
+
+Only 52 of the 59 queries have *any* coach-approved clip to find (88%), so B finds one in the top three whenever one exists. Reproduce with `shotrecall eval`. Held-out-batter results, the breakdown by stroke and batter, and the rejected clips are in [docs/evaluation/results.md](docs/evaluation/results.md).
+
+## Architecture
+
+```
+web/   Next.js 16 + TypeScript   library, uploads, search, synced compare, notes, review links
+api/   FastAPI + worker          signed uploads, Postgres job queue, FFmpeg + MediaPipe, search
+ml/    shotrecall_ml (numpy)     canonicalisation, quality gate, events, methods A/B/C, eval, CLI
+```
+
+Details: [docs/architecture.md](docs/architecture.md). Pilot protocol: [docs/pilot.md](docs/pilot.md).
+
+## Run it locally
+
+Requirements: Python 3.12 and Node 22. FFmpeg is optional (used for transcoding real uploads).
+
+```bash
+# 1. Python environment
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install numpy scikit-learn fastapi "uvicorn[standard]" sqlalchemy "psycopg[binary]" \
+            pydantic-settings httpx pytest mediapipe opencv-python-headless
+export PYTHONPATH=$PWD/ml:$PWD/api
+
+# 2. Seed the demo account (36 synthetic clips) and start the API and worker
+python -m shotrecall_api.seed
+uvicorn shotrecall_api.main:app --port 8000 &
+python -m shotrecall_api.worker &
+
+# 3. Web app
+cd web && npm install && npm run dev
+```
+
+Open <http://localhost:3000> and click **Open the demo**. SQLite is the default database. Set `SHOTRECALL_DATABASE_URL` to use Postgres.
+
+With Docker (Postgres, API, worker and web):
+
+```bash
+docker compose -f infra/compose.yaml up --build
+docker compose -f infra/compose.yaml exec api python -m shotrecall_api.seed
+```
+
+## Command line
+
+```bash
+python -m shotrecall_ml.cli generate                       # write the synthetic dataset
+python -m shotrecall_ml.cli search --clip P1-S3-C01 -k 5   # review the top five in the terminal
+python -m shotrecall_ml.cli eval                           # full protocol -> docs/evaluation/
+```
+
+## Tests
+
+```bash
+pytest -q ml/tests api/tests    # 33 tests: normalisation, DTW, events, search, uploads, links, deletion
+cd web && npm run build         # type-check and build
+```
+
+## Limitations
+
+* Demo and evaluation data are synthetic. Real accuracy comes from the pilot (5 players × 3 sessions × 12 clips).
+* One batter per frame, short side-on clips, a single phone camera. There is no ball tracking, technique score or live streaming.
+* The bat isn't tracked. Coach labels on synthetic data are a stand-in rule.
