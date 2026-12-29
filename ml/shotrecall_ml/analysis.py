@@ -12,6 +12,8 @@ from .skeleton import CRITICAL_JOINTS, J
 MIN_FRAMES = 20
 MIN_CRITICAL_VISIBLE = 0.6
 MIN_WRIST_TRAVEL = 1.2  # torso lengths of wrist path inside the clip
+MIN_STRIDE = 0.15  # torso lengths; below this no foot plant is reported
+PLANT_SPEED_FRACTION = 0.6  # tuned on synthetic clips: median error 0 frames
 
 
 @dataclass
@@ -49,6 +51,14 @@ def _speed(path: np.ndarray, fps: float) -> np.ndarray:
     v = np.linalg.norm(np.diff(path, axis=0), axis=1) * fps
     v = np.concatenate([v[:1], v]) if len(v) else np.zeros(len(path))
     return np.nan_to_num(v, nan=0.0)
+
+
+def _smooth1d(x: np.ndarray, radius: int = 2) -> np.ndarray:
+    """Moving average; landmark jitter makes raw joint speeds spiky."""
+    if radius <= 0 or len(x) < 2 * radius + 1:
+        return x
+    k = np.ones(2 * radius + 1) / (2 * radius + 1)
+    return np.convolve(np.pad(x, radius, mode="edge"), k, mode="valid")
 
 
 def wrist_path(c: Canonical) -> np.ndarray:
@@ -92,25 +102,30 @@ def detect_events(c: Canonical, fps: float) -> Events:
     a0 = max(0, int(active[0]) - margin)
     a1 = min(T, int(active[-1]) + 1 + margin)
 
-    # Foot plant: the ankle that travels furthest is the striding foot; it lands
-    # when its speed falls below 40% of its peak (tuned: median error 1 frame).
+    # Foot plant. The striding foot is the ankle with the largest net displacement
+    # in its natural direction (front foot towards the bowler, back foot away).
+    # It lands when its speed, from a smoothed position, falls below
+    # PLANT_SPEED_FRACTION of its peak. Smoothing matters: raw landmark jitter
+    # produces speed spikes larger than a short stride.
+    n = max(3, int(round(0.15 * T)))
     best = None
-    for side, name in (("front", "l_ankle"), ("back", "r_ankle")):
-        path = c.xy[:, J[name]]
-        if np.isfinite(path).sum() < 0.5 * path.size:
+    for side, name, direction in (("front", "l_ankle", 1.0), ("back", "r_ankle", -1.0)):
+        x = c.xy[:, J[name], 0]
+        ok = np.isfinite(x)
+        if ok.sum() < 0.5 * T:
             continue
-        with _quiet():
-            travel = float(np.nanmax(path[:, 0]) - np.nanmin(path[:, 0]))
-        if best is None or travel > best[1]:
-            best = (side, travel, path)
+        x = _smooth1d(np.interp(np.arange(T), np.where(ok)[0], x[ok]), radius=2)
+        stride = direction * (float(np.median(x[-n:])) - float(np.median(x[:n])))
+        if best is None or stride > best[1]:
+            best = (side, stride, x)
 
     plant = None
     side = None
-    if best is not None and best[1] > 0.15:
-        side, _, path = best
-        s = _speed(path, fps)
+    if best is not None and best[1] > MIN_STRIDE:
+        side, _, x = best
+        s = np.abs(np.gradient(x)) * fps
         peak = int(np.argmax(s))
-        after = np.where(s[peak:] < 0.4 * s[peak])[0]
+        after = np.where(s[peak:] < PLANT_SPEED_FRACTION * s[peak])[0]
         if len(after):
             plant = peak + int(after[0])
     return Events(plant, side, a0, a1, fps)
