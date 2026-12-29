@@ -87,7 +87,7 @@ export default function SearchPage() {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 300px) 1fr", gap: 24, marginTop: 24 }}>
+      <div className="search-layout">
         <div>
           <div className="stage" style={{ padding: 12 }}>
             <div className="pane-head" style={{ padding: "0 4px 8px" }}><span className="tag-lime" style={{ color: "var(--lime)" }}>QUERY</span><span>{fmtDate(q?.session?.recorded_on)}</span></div>
