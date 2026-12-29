@@ -96,7 +96,11 @@ def fit(X: np.ndarray, y: np.ndarray, C: float = 0.5, meta: dict | None = None) 
 
     mean = X.mean(axis=0)
     scale = X.std(axis=0) + 1e-6
-    model = LogisticRegression(C=C, class_weight="balanced", max_iter=2000)
+    import inspect
+
+    # scikit-learn >= 1.10 renames the inverse regularisation C to alpha = 1 / C.
+    reg = {"alpha": 1.0 / C} if "alpha" in inspect.signature(LogisticRegression).parameters else {"C": C}
+    model = LogisticRegression(**reg, class_weight="balanced", max_iter=2000)
     model.fit((X - mean) / scale, y)
     return Ranker(mean, scale, model.coef_[0], float(model.intercept_[0]), meta or {})
 
