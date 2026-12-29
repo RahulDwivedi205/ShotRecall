@@ -152,3 +152,29 @@ class UsageEvent(Base):
     kind: Mapped[str] = mapped_column(String(40), index=True)
     payload: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class PilotParticipant(Base):
+    """A teammate in the manual pilot (brief, page 2). Owned by whoever runs the pilot."""
+
+    __tablename__ = "pilot_participants"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    first_method: Mapped[str] = mapped_column(String(12))  # manual | shotrecall, alternated
+    returned: Mapped[bool | None] = mapped_column(Boolean)  # sent a fresh session within 7 days?
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    trials: Mapped[list["PilotTrial"]] = relationship(cascade="all, delete-orphan", order_by="PilotTrial.created_at")
+
+
+class PilotTrial(Base):
+    """One timed attempt to find three comparable clips."""
+
+    __tablename__ = "pilot_trials"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    participant_id: Mapped[str] = mapped_column(ForeignKey("pilot_participants.id", ondelete="CASCADE"), index=True)
+    method: Mapped[str] = mapped_column(String(12))  # manual | shotrecall
+    seconds: Mapped[float] = mapped_column(Float)
+    changed_practice: Mapped[bool] = mapped_column(Boolean, default=False)
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
