@@ -85,7 +85,11 @@ export default function Library() {
           <p className="kicker">{user.name}</p>
           <h2 className="display">Your sessions</h2>
           <div style={{ marginTop: 10 }}>
-            <HandToggle user={user} onChange={(u) => { setUser(u); load(); }} />
+            {user.demo ? (
+              <span className="pill">shared demo: right-handed</span>
+            ) : (
+              <HandToggle user={user} onChange={(u) => { setUser(u); load(); }} />
+            )}
           </div>
         </div>
         <form onSubmit={createSession} className="btn-row">
@@ -125,7 +129,7 @@ export default function Library() {
                   {openUpload === s.id ? "Close" : "Upload clips"}
                 </button>
               )}
-              <button className="btn danger small" onClick={() => removeSession(s)}>Delete session</button>
+              {!user.demo && <button className="btn danger small" onClick={() => removeSession(s)}>Delete session</button>}
             </div>
           </div>
           {openUpload === s.id && <div style={{ marginBottom: 16 }}><Uploader sessionId={s.id} onDone={load} /></div>}
@@ -149,7 +153,7 @@ export default function Library() {
                 <div className="btn-row" style={{ marginTop: "auto" }}>
                   {c.status === "ready" && <Link className="btn small" href={`/clips/${c.id}`}>Find similar</Link>}
                   {(c.status === "failed" || c.status === "rejected") && <button className="btn ghost small" onClick={() => retry(c)}>Retry</button>}
-                  <button className="btn ghost small" onClick={() => remove(c)} aria-label={`Delete ${c.title}`}>Delete</button>
+                  {!user.demo && <button className="btn ghost small" onClick={() => remove(c)} aria-label={`Delete ${c.title}`}>Delete</button>}
                 </div>
               </div>
             ))}

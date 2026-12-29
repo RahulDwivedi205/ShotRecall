@@ -13,7 +13,7 @@ export function HandToggle({ user, onChange }: { user: User; onChange: (u: User,
     if (!confirm(`Switch to ${h === "L" ? "left" : "right"}-handed? Every clip will be re-indexed.`)) return;
     setBusy(true);
     const u = await api<User & { reindexing: number }>("/auth/me", { method: "PATCH", body: JSON.stringify({ handedness: h }) });
-    saveSession(getToken()!, { id: u.id, email: u.email, name: u.name, handedness: u.handedness });
+    saveSession(getToken()!, { id: u.id, email: u.email, name: u.name, handedness: u.handedness, demo: u.demo });
     setBusy(false);
     onChange(u, u.reindexing);
   }

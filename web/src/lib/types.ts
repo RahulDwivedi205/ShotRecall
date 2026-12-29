@@ -1,4 +1,4 @@
-export type User = { id: string; email: string; name: string; handedness: "L" | "R" };
+export type User = { id: string; email: string; name: string; handedness: "L" | "R"; demo?: boolean };
 
 export type Session = {
   id: string;

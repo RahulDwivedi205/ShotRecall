@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from .. import serialize
 from ..db import get_db
-from ..deps import current_user, owned_session
+from ..deps import current_user, forbid_on_demo, owned_session
 from ..models import Clip, PracticeSession, User
 from .clips import delete_clip_data
 
@@ -45,6 +45,7 @@ def get_session(session_id: str, user: User = Depends(current_user), db: Session
 
 @router.delete("/{session_id}", status_code=204)
 def delete_session(session_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    forbid_on_demo(user)
     s = owned_session(db, user, session_id)
     for c in list(s.clips):
         delete_clip_data(db, c)

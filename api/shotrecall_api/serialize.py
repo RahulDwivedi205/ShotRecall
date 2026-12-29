@@ -11,7 +11,8 @@ from .storage import get_storage, load_pose
 
 
 def user(u: User) -> dict:
-    return {"id": u.id, "email": u.email, "name": u.name, "handedness": u.handedness}
+    return {"id": u.id, "email": u.email, "name": u.name, "handedness": u.handedness,
+            "demo": u.email == get_settings().demo_email}
 
 
 def media_url(key: str | None) -> str | None:

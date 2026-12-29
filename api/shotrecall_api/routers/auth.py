@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from .. import jobs, serialize
 from ..config import get_settings
 from ..db import get_db
-from ..deps import current_user
+from ..deps import current_user, forbid_on_demo
 from ..models import Clip, PracticeSession, User
 from ..security import hash_password, issue_token, verify_password
 
@@ -79,6 +79,7 @@ def update_me(body: Profile, user: User = Depends(current_user), db: Session = D
         user.name = body.name.strip()
     reindex = 0
     if body.handedness is not None and body.handedness != user.handedness:
+        forbid_on_demo(user)
         # Canonical poses, foot-plant sides and features all depend on the batting hand.
         user.handedness = body.handedness
         db.commit()

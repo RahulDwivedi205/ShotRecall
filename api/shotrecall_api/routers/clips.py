@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from .. import index, jobs, serialize
 from ..config import get_settings
 from ..db import get_db
-from ..deps import current_user, owned_clip, owned_session
+from ..deps import current_user, forbid_on_demo, owned_clip, owned_session
 from ..models import Clip, Comparison, Feedback, Job, PracticeSession, User
 from ..security import check_signed, sign_path
 from ..storage import get_storage
@@ -168,5 +168,6 @@ def retry_clip(clip_id: str, user: User = Depends(current_user), db: Session = D
 
 @router.delete("/clips/{clip_id}", status_code=204)
 def delete_clip(clip_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    forbid_on_demo(user)
     delete_clip_data(db, owned_clip(db, user, clip_id))
     db.commit()

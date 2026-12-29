@@ -47,3 +47,14 @@ def test_changing_batting_hand_reindexes_clips(client):
     assert same["reindexing"] == 0
     changed = client.patch("/auth/me", headers=h, json={"handedness": "L"}).json()
     assert changed["handedness"] == "L"
+
+
+def test_shared_demo_account_cannot_be_broken_by_visitors(client, demo):
+    h = demo["headers"]
+    me = client.get("/auth/me", headers=h).json()
+    assert me["demo"] is True
+    assert client.delete(f"/clips/{demo['featured']}", headers=h).status_code == 403
+    sid = client.get(f"/clips/{demo['featured']}", headers=h).json()["session"]["id"]
+    assert client.delete(f"/sessions/{sid}", headers=h).status_code == 403
+    assert client.patch("/auth/me", headers=h, json={"handedness": "L"}).status_code == 403
+    assert client.get(f"/clips/{demo['featured']}", headers=h).status_code == 200

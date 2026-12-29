@@ -54,7 +54,7 @@ def test_expired_or_forged_upload_url_is_refused(client):
     assert client.put(forged, content=b"x").status_code == 403
 
 
-def test_deleting_a_clip_removes_its_derived_data(client):
+def test_deleting_a_clip_removes_its_derived_data(client, monkeypatch):
     from shotrecall_api.seed import seed  # fresh demo so other tests are unaffected
     from shotrecall_api.storage import get_storage
 
@@ -72,6 +72,9 @@ def test_deleting_a_clip_removes_its_derived_data(client):
     with SessionLocal() as db:
         pose_key = db.get(Clip, match).pose_key
     assert get_storage().exists(pose_key)
+    from shotrecall_api.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "demo_email", "not-the-demo@example.com")  # deletion is blocked on the demo
     assert client.delete(f"/clips/{match}", headers=h).status_code == 204
     assert not get_storage().exists(pose_key)
     assert client.get(f"/comparisons/{cid}", headers=h).status_code == 404
