@@ -7,7 +7,7 @@ from .. import serialize
 from ..config import get_settings
 from ..db import get_db
 from ..deps import current_user
-from ..models import User
+from ..models import Clip, PracticeSession, User
 from ..security import hash_password, issue_token, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -59,7 +59,13 @@ def demo(db: Session = Depends(get_db)):
     u = db.scalar(select(User).where(User.email == get_settings().demo_email))
     if u is None:
         raise HTTPException(404, "The demo account is not seeded. Run: python -m shotrecall_api.seed")
-    return _session(u)
+    # The brief's demo starts on a preloaded drive from the latest session.
+    featured = db.scalar(
+        select(Clip.id).join(PracticeSession, Clip.session_id == PracticeSession.id)
+        .where(Clip.user_id == u.id, Clip.status == "ready", Clip.stroke_tag == "drive")
+        .order_by(PracticeSession.recorded_on.desc(), Clip.title)
+    )
+    return {**_session(u), "featured_clip_id": featured}
 
 
 @router.get("/me")
