@@ -24,7 +24,9 @@ def test_notes_and_manual_sync_correction(client, demo):
     bad = client.post(f"/comparisons/{cid}/notes", headers=h, json={"clip_id": q, "frame": 9999, "body": "x"})
     assert bad.status_code == 422
     notes = client.get(f"/comparisons/{cid}", headers=h).json()["notes"]
-    assert [x["body"] for x in notes] == ["Head over the knee"]
+    mine = [x for x in notes if x["mine"]]
+    assert [x["body"] for x in mine] == ["Head over the knee"] and mine[0]["author"] == "Demo batter"
+    assert all(x["author"] == "Coach Demo" for x in notes if not x["mine"])  # seeded coach notes
 
 
 def test_review_link_is_read_only_skeleton_and_revocable(client, demo):

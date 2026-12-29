@@ -19,6 +19,7 @@ export default function Home() {
       </p>
       <div className="btn-row" style={{ marginTop: 28 }}>
         <DemoButton />
+        <DemoButton role="coach" label="Try it as a coach" ghost />
         <Link href="/login" className="btn ghost">Sign in or create an account</Link>
         <Link href="/evaluation" className="btn ghost">See the evaluation</Link>
       </div>

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from .. import serialize
 from ..db import get_db
-from ..deps import current_user, forbid_on_demo, owned_session
+from ..deps import current_user, forbid_on_demo, owned_session, player_for, viewable_session
 from ..models import Clip, PracticeSession, User
 from .clips import delete_clip_data
 
@@ -18,18 +18,21 @@ class NewSession(BaseModel):
     label: str = Field(min_length=1, max_length=120)
     recorded_on: date
     camera_label: str = Field(default="side-on", max_length=60)
+    player_id: str | None = None  # a coach adding a session to a player's library
 
 
 @router.get("")
-def list_sessions(user: User = Depends(current_user), db: Session = Depends(get_db)):
-    rows = db.scalars(select(PracticeSession).where(PracticeSession.user_id == user.id)
+def list_sessions(player: str | None = None, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    owner = player_for(db, user, player)
+    rows = db.scalars(select(PracticeSession).where(PracticeSession.user_id == owner.id)
                       .order_by(PracticeSession.recorded_on.desc())).all()
     return [serialize.session(s) for s in rows]
 
 
 @router.post("")
 def create_session(body: NewSession, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    s = PracticeSession(user_id=user.id, label=body.label.strip(), recorded_on=body.recorded_on.isoformat(),
+    owner = player_for(db, user, body.player_id)
+    s = PracticeSession(user_id=owner.id, label=body.label.strip(), recorded_on=body.recorded_on.isoformat(),
                         camera_label=body.camera_label)
     db.add(s)
     db.commit()
@@ -38,7 +41,7 @@ def create_session(body: NewSession, user: User = Depends(current_user), db: Ses
 
 @router.get("/{session_id}")
 def get_session(session_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    s = owned_session(db, user, session_id)
+    s = viewable_session(db, user, session_id)
     clips = db.scalars(select(Clip).where(Clip.session_id == s.id).order_by(Clip.created_at)).all()
     return {**serialize.session(s), "clips": [serialize.clip(c, s) for c in clips]}
 

@@ -88,6 +88,14 @@ docker compose -f infra/compose.yaml exec api python -m shotrecall_api.seed
 
 The container image includes FFmpeg and MediaPipe. Real uploads are transcoded, pose-extracted and quality-gated in the worker.
 
+## Coaches and players
+
+Accounts are **players** (their own library) or **coaches**. A coach creates an invite link on **Players** and sends it to the squad; each player opens it and accepts, and nothing is shared until they do. A coach can then watch, search and compare that player's clips, pin notes (the player sees them under *Latest from your coach*) and upload clips they filmed into the player's sessions. Only the player deletes clips or makes share links, and either side can end the link at any time. Comparisons belong to the batter, so coach and player write in the same place. Try it with **Try it as a coach** on the home page (the demo coach coaches the demo batter).
+
+## Filming guide and pre-upload check
+
+Before a user's first upload the uploader shows a one-screen guide: side-on and level with the crease, whole batter in frame at about half its height, landscape and steady, one stroke per clip. On the hosted site the browser reads the poses first and runs them through the server's own quality gate (`POST /clips/precheck`), plus filming advice from `shotrecall_ml/capture.py` (batter too small, cut off at the edges, not side-on, tracking jumping to other people, portrait, too long). A clip the search couldn't use is never uploaded: the user sees a snapshot of what the camera saw, with the detected skeleton, and how to fix it.
+
 ## Deployed on Vercel
 
 | | URL | Vercel project |
@@ -125,7 +133,7 @@ python -m shotrecall_ml.cli eval                           # full protocol -> do
 ## Tests
 
 ```bash
-pytest -q ml/tests api/tests    # 49 tests: normalisation, DTW, events, search, uploads, links, deletion, retraining, pilot
+pytest -q ml/tests api/tests    # 54 tests: normalisation, DTW, events, search, uploads, links, deletion, retraining, pilot, coaching
 cd web && npm run build         # type-check and build
 ```
 

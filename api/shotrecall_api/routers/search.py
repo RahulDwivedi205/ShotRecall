@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from .. import index, serialize
 from ..db import get_db
-from ..deps import current_user, owned_clip
+from ..deps import current_user, viewable_clip
 from ..models import Clip, Feedback, UsageEvent, User
 
 router = APIRouter(tags=["search"])
@@ -31,7 +31,7 @@ def similar(clip_id: str, method: str = Query("B", pattern="^[ABC]$"), k: int = 
     Excluded: the query, clips from the same session, duplicates of the query's
     file, and anything the batter marked irrelevant for this query.
     """
-    q = owned_clip(db, user, clip_id)
+    q = viewable_clip(db, user, clip_id)  # the player's own clip, or a coach looking at a player's
     if q.status != "ready":
         raise HTTPException(409, "This clip is not indexed yet." if q.status != "rejected" else (q.error or "Rejected."))
     if method == "C" and index.ranker() is None:
@@ -40,11 +40,12 @@ def similar(clip_id: str, method: str = Query("B", pattern="^[ABC]$"), k: int = 
     irrelevant = set(db.scalars(select(Feedback.match_clip_id).where(
         Feedback.user_id == user.id, Feedback.query_clip_id == q.id, Feedback.label == "irrelevant")))
     candidates = db.scalars(select(Clip).where(
-        Clip.user_id == user.id, Clip.status == "ready", Clip.id != q.id,
+        Clip.user_id == q.user_id, Clip.status == "ready", Clip.id != q.id,
         Clip.session_id != q.session_id, Clip.content_sha256 != q.content_sha256)).all()
     pool = [c for c in candidates if c.id not in irrelevant]
 
-    results = index.search(q, pool, user.handedness, method, k)
+    batter = user if q.user_id == user.id else db.get(User, q.user_id)
+    results = index.search(q, pool, batter.handedness, method, k)
     by_id = {c.id: c for c in pool}
     useful = set(db.scalars(select(Feedback.match_clip_id).where(
         Feedback.user_id == user.id, Feedback.query_clip_id == q.id, Feedback.label == "useful")))
@@ -66,8 +67,10 @@ def similar(clip_id: str, method: str = Query("B", pattern="^[ABC]$"), k: int = 
 @router.post("/feedback")
 def give_feedback(body: FeedbackIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Mark a match irrelevant (hidden from this query) or useful. Both become ranker training pairs."""
-    owned_clip(db, user, body.query_clip_id)
-    owned_clip(db, user, body.match_clip_id)
+    q = viewable_clip(db, user, body.query_clip_id)
+    m = viewable_clip(db, user, body.match_clip_id)
+    if q.user_id != m.user_id:
+        raise HTTPException(422, "Both clips must come from the same batter.")
     row = db.scalar(select(Feedback).where(Feedback.user_id == user.id, Feedback.query_clip_id == body.query_clip_id,
                                            Feedback.match_clip_id == body.match_clip_id))
     if row is None:

@@ -52,3 +52,19 @@ def init_db() -> None:
     from . import models  # noqa: F401  (register tables)
 
     Base.metadata.create_all(engine)
+    _add_missing_columns()
+
+
+# Columns added after the first release. create_all makes new tables but never
+# alters existing ones, so add these by hand (works on SQLite and Postgres).
+_LATER_COLUMNS = {("users", "role"): "VARCHAR(10) NOT NULL DEFAULT 'player'"}
+
+
+def _add_missing_columns() -> None:
+    from sqlalchemy import inspect, text
+
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for (table, column), ddl in _LATER_COLUMNS.items():
+            if column not in {c["name"] for c in insp.get_columns(table)}:
+                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))

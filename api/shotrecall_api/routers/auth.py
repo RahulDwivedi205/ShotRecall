@@ -18,6 +18,7 @@ class SignUp(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     password: str = Field(min_length=8, max_length=200)
     handedness: str = Field(default="R", pattern="^[LR]$")
+    role: str = Field(default="player", pattern="^(player|coach)$")
 
 
 class Login(BaseModel):
@@ -39,7 +40,8 @@ def signup(body: SignUp, db: Session = Depends(get_db)):
     email = body.email.strip().lower()
     if db.scalar(select(User).where(User.email == email)):
         raise HTTPException(409, "An account with this email already exists.")
-    u = User(email=email, name=body.name.strip(), password_hash=hash_password(body.password), handedness=body.handedness)
+    u = User(email=email, name=body.name.strip(), password_hash=hash_password(body.password),
+             handedness=body.handedness, role=body.role)
     db.add(u)
     db.commit()
     return _session(u)
@@ -54,11 +56,15 @@ def login(body: Login, db: Session = Depends(get_db)):
 
 
 @router.post("/demo")
-def demo(db: Session = Depends(get_db)):
-    """Sign in to the seeded demo account (synthetic clips only)."""
-    u = db.scalar(select(User).where(User.email == get_settings().demo_email))
-    if u is None:
+def demo(role: str = "player", db: Session = Depends(get_db)):
+    """Sign in to the seeded demo batter, or (role=coach) to the demo coach who coaches them."""
+    s = get_settings()
+    email = s.demo_coach_email if role == "coach" else s.demo_email
+    if db.scalar(select(User).where(User.email == email)) is None:
         raise HTTPException(404, "The demo account is not seeded. Run: python -m shotrecall_api.seed")
+    if role == "coach":
+        return _session(db.scalar(select(User).where(User.email == email)))
+    u = db.scalar(select(User).where(User.email == s.demo_email))
     # The brief's demo starts on a preloaded drive from the latest session.
     featured = db.scalar(
         select(Clip.id).join(PracticeSession, Clip.session_id == PracticeSession.id)

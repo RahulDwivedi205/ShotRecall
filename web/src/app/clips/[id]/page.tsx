@@ -72,7 +72,9 @@ export default function SearchPage() {
 
   return (
     <main>
-      <p className="kicker"><Link href="/library">Library</Link> / Search</p>
+      <p className="kicker">
+        {user.role === "coach" && q?.owner_id ? <Link href={`/players/${q.owner_id}`}>Player library</Link> : <Link href="/library">Library</Link>} / Search
+      </p>
       <div className="row" style={{ alignItems: "flex-end" }}>
         <div>
           <h2 className="display">{q ? q.title : "…"}</h2>

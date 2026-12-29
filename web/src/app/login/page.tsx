@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DemoButton } from "@/components/DemoButton";
 import { api, saveSession } from "@/lib/api";
 import type { User } from "@/lib/types";
@@ -9,7 +9,16 @@ import type { User } from "@/lib/types";
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "signup">("login");
-  const [form, setForm] = useState({ email: "", password: "", name: "", handedness: "R" });
+  const [form, setForm] = useState({ email: "", password: "", name: "", handedness: "R", role: "player" });
+  const [next, setNext] = useState<string | null>(null);
+
+  // ?mode=signup&next=/join/... from a coach's invite link (read here to keep the page static)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("mode") === "signup") setMode("signup");
+    const n = q.get("next");
+    if (n?.startsWith("/") && !n.startsWith("//")) setNext(n);
+  }, []);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -24,7 +33,7 @@ export default function LoginPage() {
       const body = mode === "login" ? { email: form.email, password: form.password } : form;
       const r = await api<{ token: string; user: User }>(`/auth/${mode}`, { method: "POST", body: JSON.stringify(body), auth: false });
       saveSession(r.token, r.user);
-      router.push("/library");
+      router.push(next ?? (r.user.role === "coach" ? "/players" : "/library"));
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -47,12 +56,19 @@ export default function LoginPage() {
               <input id="name" className="input" value={form.name} onChange={set("name")} required />
             </div>
             <div className="field">
+              <label htmlFor="role">I am a</label>
+              <select id="role" className="input" value={form.role} onChange={set("role")}>
+                <option value="player">Player: I film and review my own batting</option>
+                <option value="coach">Coach: I review my players&apos; batting</option>
+              </select>
+            </div>
+            {form.role === "player" && <div className="field">
               <label htmlFor="hand">Batting hand</label>
               <select id="hand" className="input" value={form.handedness} onChange={set("handedness")}>
                 <option value="R">Right-handed</option>
                 <option value="L">Left-handed</option>
               </select>
-            </div>
+            </div>}
           </>
         )}
         <div className="field">

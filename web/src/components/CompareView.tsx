@@ -241,8 +241,11 @@ export function CompareView({ initial, readOnly = false, reviewToken }: {
             <div key={n.id} className="note" onClick={() => jumpTo(n)} role="button" tabIndex={0}
               onKeyDown={(e) => e.key === "Enter" && jumpTo(n)}>
               <span className="frame">{n.clip_id === cmp.query.id ? "QUERY" : "MATCH"} {pad3(n.frame)}</span>
-              <span style={{ flex: 1 }}>{n.body}</span>
-              {!readOnly && <button className="btn ghost small" onClick={(e) => { e.stopPropagation(); deleteNote(n); }}>Delete</button>}
+              <span style={{ flex: 1 }}>
+                {n.body}
+                {n.author && !n.mine && <span className="note-author" style={{ display: "block" }}>{n.author}</span>}
+              </span>
+              {!readOnly && (n.mine || cmp.is_owner) && <button className="btn ghost small" onClick={(e) => { e.stopPropagation(); deleteNote(n); }}>Delete</button>}
             </div>
           ))}
         </div>

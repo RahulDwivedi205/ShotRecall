@@ -27,7 +27,7 @@ export function TopBar() {
     <header className="topbar">
       <Link href="/" className="brand"><span className="brand-mark">///</span> SHOTRECALL</Link>
       <nav className="nav">
-        {user && link("/library", "Library")}
+        {user && (user.role === "coach" ? link("/players", "Players") : link("/library", "Library"))}
         {user && link("/pilot", "Pilot")}
         {link("/evaluation", "Evaluation")}
         {user ? (

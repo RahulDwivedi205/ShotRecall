@@ -5,7 +5,9 @@ import { useState } from "react";
 import { api, saveSession } from "@/lib/api";
 import type { User } from "@/lib/types";
 
-export function DemoButton({ label = "Open the demo" }: { label?: string }) {
+export function DemoButton({ label = "Open the demo", role = "player", ghost = false }: {
+  label?: string; role?: "player" | "coach"; ghost?: boolean;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -14,9 +16,9 @@ export function DemoButton({ label = "Open the demo" }: { label?: string }) {
     setBusy(true);
     setError(null);
     try {
-      const r = await api<{ token: string; user: User; featured_clip_id: string | null }>("/auth/demo", { method: "POST", auth: false });
+      const r = await api<{ token: string; user: User; featured_clip_id?: string | null }>(`/auth/demo?role=${role}`, { method: "POST", auth: false });
       saveSession(r.token, r.user);
-      router.push(r.featured_clip_id ? `/clips/${r.featured_clip_id}` : "/library");
+      router.push(role === "coach" ? "/players" : r.featured_clip_id ? `/clips/${r.featured_clip_id}` : "/library");
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
@@ -25,7 +27,7 @@ export function DemoButton({ label = "Open the demo" }: { label?: string }) {
 
   return (
     <div>
-      <button className="btn lime" onClick={go} disabled={busy}>{busy ? "Opening…" : label} →</button>
+      <button className={`btn ${ghost ? "ghost" : "lime"}`} onClick={go} disabled={busy}>{busy ? "Opening…" : label} →</button>
       {error && <p className="error" style={{ marginTop: 12 }}>{error}</p>}
     </div>
   );

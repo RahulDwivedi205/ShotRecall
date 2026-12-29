@@ -11,8 +11,9 @@ from .storage import get_storage, is_blob_key, load_pose
 
 
 def user(u: User) -> dict:
-    return {"id": u.id, "email": u.email, "name": u.name, "handedness": u.handedness,
-            "demo": u.email == get_settings().demo_email}
+    s = get_settings()
+    return {"id": u.id, "email": u.email, "name": u.name, "handedness": u.handedness, "role": u.role or "player",
+            "demo": u.email in (s.demo_email, s.demo_coach_email)}
 
 
 def media_url(key: str | None) -> str | None:
@@ -35,6 +36,7 @@ def clip(c: Clip, session: PracticeSession | None = None, with_media: bool = Tru
     ev = c.events or {}
     return {
         "id": c.id,
+        "owner_id": c.user_id,
         "title": c.title,
         "status": c.status,
         "session": {"id": s.id, "label": s.label, "recorded_on": s.recorded_on} if s else None,
@@ -72,12 +74,15 @@ def session(s: PracticeSession) -> dict:
             "clip_count": len(s.clips), "status_counts": counts}
 
 
-def note(n: Note) -> dict:
+def note(n: Note, viewer_id: str | None = None) -> dict:
     return {"id": n.id, "clip_id": n.clip_id, "frame": n.frame, "body": n.body,
+            "author": n.author.name if n.author else None, "author_id": n.user_id,
+            "mine": viewer_id is not None and n.user_id == viewer_id,
             "created_at": n.created_at.isoformat() if n.created_at else None}
 
 
-def comparison(cmp: Comparison, query: Clip, match: Clip, alignment: list, show_video: bool = True) -> dict:
+def comparison(cmp: Comparison, query: Clip, match: Clip, alignment: list, show_video: bool = True,
+               viewer_id: str | None = None) -> dict:
     return {
         "id": cmp.id,
         "method": cmp.method,
@@ -85,5 +90,7 @@ def comparison(cmp: Comparison, query: Clip, match: Clip, alignment: list, show_
         "query": clip(query, with_media=show_video),
         "match": clip(match, with_media=show_video),
         "alignment": alignment,
-        "notes": [note(n) for n in cmp.notes],
+        "notes": [note(n, viewer_id) for n in cmp.notes],
+        "owner_id": cmp.user_id,
+        "is_owner": viewer_id is not None and viewer_id == cmp.user_id,
     }

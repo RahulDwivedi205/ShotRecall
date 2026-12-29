@@ -15,7 +15,7 @@ from shotrecall_ml.skeleton import BONES, JOINTS
 from .. import index, jobs, pipeline, serialize
 from ..config import get_settings
 from ..db import get_db
-from ..deps import current_user, forbid_on_demo, owned_clip, owned_session
+from ..deps import current_user, forbid_on_demo, owned_clip, player_for, viewable_clip, viewable_session
 from ..models import Clip, Comparison, Feedback, Job, PracticeSession, User
 from ..security import check_signed, sign, sign_path
 from ..storage import BLOB_PREFIX, delete_file, get_storage, is_blob_key, save_pose
@@ -72,7 +72,7 @@ def delete_clip_data(db: Session, clip: Clip) -> None:
 
 @router.post("/sessions/{session_id}/clips")
 def create_clip(session_id: str, body: NewClip, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    s = owned_session(db, user, session_id)
+    s = viewable_session(db, user, session_id)  # a coach can upload into a player's session
     forbid_on_demo(user)  # every visitor shares the demo: their videos would be visible to all
     if not get_settings().video_uploads:
         raise HTTPException(503, "Video indexing isn't available on this hosted demo: it needs FFmpeg, MediaPipe and a "
@@ -84,11 +84,12 @@ def create_clip(session_id: str, body: NewClip, user: User = Depends(current_use
     if suffix not in VIDEO_SUFFIXES:
         raise HTTPException(415, "Upload a video file (mp4, mov, m4v, webm or avi).")
 
-    existing = db.scalar(select(Clip).where(Clip.user_id == user.id, Clip.content_sha256 == body.sha256))
+    owner = s.user_id  # the clip belongs to the batter, whoever uploads it
+    existing = db.scalar(select(Clip).where(Clip.user_id == owner, Clip.content_sha256 == body.sha256))
     if existing is not None and existing.status != "pending_upload":
         return {"clip": serialize.clip(existing), "duplicate": True, "upload_url": None}
 
-    clip = existing or Clip(user_id=user.id, session_id=s.id, content_sha256=body.sha256)
+    clip = existing or Clip(user_id=owner, session_id=s.id, content_sha256=body.sha256)
     clip.title, clip.size_bytes, clip.stroke_tag = body.title.strip(), body.size_bytes, body.stroke_tag
     db.add(clip)
     db.flush()
@@ -96,14 +97,14 @@ def create_clip(session_id: str, body: NewClip, user: User = Depends(current_use
     if settings.upload_mode == "browser":
         # The browser reads the poses itself and puts the video straight into Blob storage
         # through the web app, which checks this signature before handing out an upload token.
-        pathname = f"videos/{user.id}/{clip.id}/original{suffix}"
+        pathname = f"videos/{owner}/{clip.id}/original{suffix}"
         clip.video_key = BLOB_PREFIX + pathname
         db.commit()
         exp, sig = sign(f"/blob/upload/{pathname}", settings.upload_url_ttl_seconds, "upload")
         return {"clip": serialize.clip(clip, s), "duplicate": False, "upload_url": None,
                 "blob_upload": {"pathname": pathname, "exp": exp, "sig": sig,
                                 "max_bytes": settings.max_upload_mb * 1024 * 1024}}
-    clip.video_key = f"videos/{user.id}/{clip.id}/original{suffix}"
+    clip.video_key = f"videos/{owner}/{clip.id}/original{suffix}"
     db.commit()
     url = settings.public_api_url + sign_path(f"/uploads/{clip.id}", settings.upload_url_ttl_seconds, "upload")
     return {"clip": serialize.clip(clip, s), "duplicate": False, "upload_url": url}
@@ -127,7 +128,7 @@ def precheck(body: PoseUpload, session_id: str | None = None, user: User = Depen
     Nothing is stored. The web app skips uploading videos that would be rejected anyway.
     """
     track = _track(body)
-    batter = db.get(User, owned_session(db, user, session_id).user_id) if session_id else user
+    batter = db.get(User, viewable_session(db, user, session_id).user_id) if session_id else user
     f = extract_features("precheck", track, body.fps, batter.handedness)
     tips, stats = capture_advice(track, body.fps, body.aspect)
     return {"usable": f.quality.usable, "problems": f.quality.problems, "advice": [t.to_dict() for t in tips],
@@ -137,13 +138,13 @@ def precheck(body: PoseUpload, session_id: str | None = None, user: User = Depen
 @router.post("/clips/{clip_id}/pose")
 def upload_pose(clip_id: str, body: PoseUpload, user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Browser upload mode: store the browser's pose track, then index it like any other clip."""
-    clip = owned_clip(db, user, clip_id)
+    clip = viewable_clip(db, user, clip_id)
     if not is_blob_key(clip.video_key):
         raise HTTPException(409, "This clip is indexed on the server, not in the browser.")
     if clip.status != "pending_upload":
         raise HTTPException(409, "This clip is already indexed.")
     track = _track(body)
-    clip.pose_key = f"poses/{user.id}/{clip.id}.npz"
+    clip.pose_key = f"poses/{clip.user_id}/{clip.id}.npz"
     save_pose(get_storage(), clip.pose_key, track, body.fps, body.aspect)
     clip.playback_key = clip.video_key
     clip.model_version = f"{body.model}/shotrecall-ml-{ml_version}"
@@ -194,9 +195,11 @@ async def upload(clip_id: str, request: Request, exp: int = Query(...), sig: str
 
 
 @router.get("/clips")
-def list_clips(status: str | None = None, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def list_clips(status: str | None = None, player: str | None = None, user: User = Depends(current_user),
+               db: Session = Depends(get_db)):
+    owner = player_for(db, user, player)
     q = (select(Clip, PracticeSession).join(PracticeSession, Clip.session_id == PracticeSession.id)
-         .where(Clip.user_id == user.id).order_by(PracticeSession.recorded_on.desc(), Clip.created_at))
+         .where(Clip.user_id == owner.id).order_by(PracticeSession.recorded_on.desc(), Clip.created_at))
     if status:
         q = q.where(Clip.status == status)
     return [serialize.clip(c, s, with_media=False) for c, s in db.execute(q).all()]
@@ -204,12 +207,12 @@ def list_clips(status: str | None = None, user: User = Depends(current_user), db
 
 @router.get("/clips/{clip_id}")
 def get_clip(clip_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    return serialize.clip(owned_clip(db, user, clip_id))
+    return serialize.clip(viewable_clip(db, user, clip_id))
 
 
 @router.get("/clips/{clip_id}/pose")
 def get_pose(clip_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    c = owned_clip(db, user, clip_id)
+    c = viewable_clip(db, user, clip_id)
     if not c.pose_key:
         raise HTTPException(409, "This clip has not been indexed yet.")
     return serialize.pose(c)
@@ -217,7 +220,7 @@ def get_pose(clip_id: str, user: User = Depends(current_user), db: Session = Dep
 
 @router.patch("/clips/{clip_id}")
 def update_clip(clip_id: str, body: ClipUpdate, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    c = owned_clip(db, user, clip_id)
+    c = viewable_clip(db, user, clip_id)
     if body.title is not None:
         c.title = body.title.strip()
     if body.stroke_tag is not None:
@@ -234,7 +237,7 @@ def update_clip(clip_id: str, body: ClipUpdate, user: User = Depends(current_use
 
 @router.post("/clips/{clip_id}/retry")
 def retry_clip(clip_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    c = owned_clip(db, user, clip_id)
+    c = viewable_clip(db, user, clip_id)
     if c.status not in ("failed", "rejected"):
         raise HTTPException(409, "Only failed or rejected clips can be re-indexed.")
     jobs.enqueue(db, c)

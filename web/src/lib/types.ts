@@ -1,4 +1,4 @@
-export type User = { id: string; email: string; name: string; handedness: "L" | "R"; demo?: boolean };
+export type User = { id: string; email: string; name: string; handedness: "L" | "R"; role?: "player" | "coach"; demo?: boolean };
 
 export type Session = {
   id: string;
@@ -13,6 +13,7 @@ export type ClipStatus = "pending_upload" | "queued" | "processing" | "ready" | 
 
 export type Clip = {
   id: string;
+  owner_id?: string;
   title: string;
   status: ClipStatus;
   session: { id: string; label: string; recorded_on: string } | null;
@@ -60,7 +61,7 @@ export type SearchResponse = {
   results: SearchResult[];
 };
 
-export type Note = { id: string; clip_id: string; frame: number; body: string };
+export type Note = { id: string; clip_id: string; frame: number; body: string; author?: string | null; mine?: boolean };
 
 export type Comparison = {
   id: string;
@@ -71,6 +72,8 @@ export type Comparison = {
   alignment: [number, number][];
   notes: Note[];
   read_only?: boolean;
+  owner_id?: string;
+  is_owner?: boolean;
   expires_at?: string;
 };
 

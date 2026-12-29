@@ -11,10 +11,10 @@ import collections
 from shotrecall_ml import synthetic
 from sqlalchemy import select
 
-from . import jobs
+from . import index, jobs
 from .config import get_settings
 from .db import SessionLocal, init_db
-from .models import Clip, PilotParticipant, PracticeSession, UsageEvent, User
+from .models import Clip, CoachPlayer, Comparison, Note, PilotParticipant, PracticeSession, UsageEvent, User
 from .routers.clips import delete_clip_data
 from .security import hash_password
 from .storage import get_storage, save_pose
@@ -75,7 +75,40 @@ def seed(player: str = "P1", seed_value: int = 7, reset: bool = True) -> User:
         n = jobs.run_pending(db, limit=10_000)
         ready = db.scalars(select(Clip.status).where(Clip.user_id == user.id)).all()
         print(f"seeded {len(mine)} synthetic clips for {email} ({n} indexed): {collections.Counter(ready)}")
+        _seed_coach(db, user)
         return user
+
+
+def _seed_coach(db, player: User) -> None:
+    """A demo coach who coaches the demo batter, with two notes on the featured comparison."""
+    email = get_settings().demo_coach_email
+    coach = db.scalar(select(User).where(User.email == email))
+    if coach is None:
+        coach = User(email=email, name="Coach Demo", role="coach", password_hash=hash_password(DEMO_PASSWORD))
+        db.add(coach)
+        db.flush()
+    if not db.scalar(select(CoachPlayer).where(CoachPlayer.coach_id == coach.id, CoachPlayer.player_id == player.id)):
+        db.add(CoachPlayer(coach_id=coach.id, player_id=player.id))
+    featured = db.scalar(
+        select(Clip).join(PracticeSession, Clip.session_id == PracticeSession.id)
+        .where(Clip.user_id == player.id, Clip.status == "ready", Clip.stroke_tag == "drive")
+        .order_by(PracticeSession.recorded_on.desc(), Clip.title))
+    pool = db.scalars(select(Clip).where(Clip.user_id == player.id, Clip.status == "ready",
+                                         Clip.session_id != featured.session_id)).all()
+    best = index.search(featured, list(pool), player.handedness, "B", 1)[0]
+    match = db.get(Clip, best.clip_id)
+    cmp = Comparison(user_id=player.id, query_clip_id=featured.id, match_clip_id=match.id, method="B")
+    db.add(cmp)
+    db.flush()
+    plant = featured.plant_frame or 0
+    db.add_all([
+        Note(comparison_id=cmp.id, user_id=coach.id, clip_id=featured.id, frame=plant,
+             body="Front foot lands a touch later here, so the hands start down before the base is set."),
+        Note(comparison_id=cmp.id, user_id=coach.id, clip_id=match.id, frame=match.plant_frame or 0,
+             body="This is the shape we want: head over the front knee as the bat comes through."),
+    ])
+    db.commit()
+    print(f"demo coach {email} coaches {player.email}, with notes on one comparison")
 
 
 if __name__ == "__main__":

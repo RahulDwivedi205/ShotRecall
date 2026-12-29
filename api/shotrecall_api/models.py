@@ -31,6 +31,32 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(120))
     password_hash: Mapped[str] = mapped_column(String(255))
     handedness: Mapped[str] = mapped_column(String(1), default="R")
+    role: Mapped[str] = mapped_column(String(10), default="player", server_default="player")  # player | coach
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class CoachPlayer(Base):
+    """A coach may see a player's library. Created when the player accepts an invite;
+    either side can end it, and access stops at once."""
+
+    __tablename__ = "coach_players"
+    __table_args__ = (UniqueConstraint("coach_id", "player_id", name="uq_coach_player"),)
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    coach_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    player_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class CoachInvite(Base):
+    """A squad invite link. Reusable until it expires or is revoked; only the token's hash is stored."""
+
+    __tablename__ = "coach_invites"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    coach_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    uses: Mapped[int] = mapped_column(Integer, default=0)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -130,6 +156,7 @@ class Note(Base):
     frame: Mapped[int] = mapped_column(Integer)
     body: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    author: Mapped[User] = relationship(lazy="joined")
 
 
 class ReviewLink(Base):

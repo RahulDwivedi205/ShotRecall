@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     review_link_days: int = 7
     max_upload_mb: int = 200
     demo_email: str = "demo@shotrecall.app"
+    demo_coach_email: str = "coach@shotrecall.app"
+    invite_days: int = 14
 
     @property
     def web_origins(self) -> list[str]:

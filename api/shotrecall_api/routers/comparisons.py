@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from .. import index, serialize
 from ..config import get_settings
 from ..db import get_db
-from ..deps import current_user, owned_clip, owned_comparison
+from ..deps import current_user, owned_comparison, viewable_clip, viewable_comparison
 from ..models import Clip, Comparison, Note, ReviewLink, User, now
 from ..security import new_link_token
 
@@ -36,10 +36,12 @@ class NewLink(BaseModel):
     show_video: bool = False
 
 
-def full(db: Session, cmp: Comparison, show_video: bool = True) -> dict:
+def full(db: Session, cmp: Comparison, show_video: bool = True, viewer: User | None = None) -> dict:
+    """A comparison belongs to the batter; their coaches read it and add notes to it too."""
     q, m = db.get(Clip, cmp.query_clip_id), db.get(Clip, cmp.match_clip_id)
-    user = db.get(User, cmp.user_id)
-    return serialize.comparison(cmp, q, m, index.alignment(q, m, user.handedness), show_video)
+    batter = db.get(User, cmp.user_id)
+    return serialize.comparison(cmp, q, m, index.alignment(q, m, batter.handedness), show_video,
+                                viewer.id if viewer else None)
 
 
 def _link(link: ReviewLink, token: str | None = None) -> dict:
@@ -55,15 +57,17 @@ def _link(link: ReviewLink, token: str | None = None) -> dict:
 
 @router.post("")
 def create(body: NewComparison, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    q, m = owned_clip(db, user, body.query_clip_id), owned_clip(db, user, body.match_clip_id)
+    q, m = viewable_clip(db, user, body.query_clip_id), viewable_clip(db, user, body.match_clip_id)
+    if q.user_id != m.user_id:
+        raise HTTPException(422, "Both clips must come from the same batter.")
     if q.id == m.id:
         raise HTTPException(422, "Pick two different clips.")
     if q.status != "ready" or m.status != "ready":
         raise HTTPException(409, "Both clips must be indexed first.")
-    cmp = db.scalar(select(Comparison).where(Comparison.user_id == user.id, Comparison.query_clip_id == q.id,
+    cmp = db.scalar(select(Comparison).where(Comparison.user_id == q.user_id, Comparison.query_clip_id == q.id,
                                              Comparison.match_clip_id == m.id))
     if cmp is None:
-        cmp = Comparison(user_id=user.id, query_clip_id=q.id, match_clip_id=m.id, method=body.method)
+        cmp = Comparison(user_id=q.user_id, query_clip_id=q.id, match_clip_id=m.id, method=body.method)
         db.add(cmp)
         db.commit()
     return {"id": cmp.id}
@@ -71,12 +75,12 @@ def create(body: NewComparison, user: User = Depends(current_user), db: Session 
 
 @router.get("/{comparison_id}")
 def get(comparison_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    return full(db, owned_comparison(db, user, comparison_id))
+    return full(db, viewable_comparison(db, user, comparison_id), viewer=user)
 
 
 @router.patch("/{comparison_id}")
 def set_sync(comparison_id: str, body: SyncUpdate, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    cmp = owned_comparison(db, user, comparison_id)
+    cmp = viewable_comparison(db, user, comparison_id)
     cmp.sync_offset = body.sync_offset
     db.commit()
     return {"sync_offset": cmp.sync_offset}
@@ -84,7 +88,7 @@ def set_sync(comparison_id: str, body: SyncUpdate, user: User = Depends(current_
 
 @router.post("/{comparison_id}/notes")
 def add_note(comparison_id: str, body: NewNote, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    cmp = owned_comparison(db, user, comparison_id)
+    cmp = viewable_comparison(db, user, comparison_id)
     if body.clip_id not in (cmp.query_clip_id, cmp.match_clip_id):
         raise HTTPException(422, "Notes must be pinned to one of the two clips.")
     clip = db.get(Clip, body.clip_id)
@@ -93,15 +97,18 @@ def add_note(comparison_id: str, body: NewNote, user: User = Depends(current_use
     n = Note(comparison_id=cmp.id, user_id=user.id, clip_id=body.clip_id, frame=body.frame, body=body.body.strip())
     db.add(n)
     db.commit()
-    return serialize.note(n)
+    db.refresh(n)
+    return serialize.note(n, user.id)
 
 
 @router.delete("/{comparison_id}/notes/{note_id}", status_code=204)
 def delete_note(comparison_id: str, note_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    cmp = owned_comparison(db, user, comparison_id)
+    cmp = viewable_comparison(db, user, comparison_id)
     n = db.get(Note, note_id)
     if n is None or n.comparison_id != cmp.id:
         raise HTTPException(404, "Note not found.")
+    if user.id not in (n.user_id, cmp.user_id):
+        raise HTTPException(403, "Only the note's author or the batter can delete it.")
     db.delete(n)
     db.commit()
 

@@ -26,7 +26,7 @@ export default function ComparePage() {
   return (
     <main>
       <p className="kicker">
-        <Link href="/library">Library</Link> / {cmp ? <Link href={`/clips/${cmp.query.id}`}>{cmp.query.title}</Link> : "…"} / Compare
+        {user.role === "coach" && cmp?.owner_id ? <Link href={`/players/${cmp.owner_id}`}>Player library</Link> : <Link href="/library">Library</Link>} / {cmp ? <Link href={`/clips/${cmp.query.id}`}>{cmp.query.title}</Link> : "…"} / Compare
       </p>
       <h2 className="display" style={{ marginBottom: 20 }}>
         {cmp ? `${cmp.query.title} vs ${cmp.match.title}` : "Compare"}
@@ -35,9 +35,13 @@ export default function ComparePage() {
       {cmp && (
         <>
           <CompareView initial={cmp} />
-          <section className="section">
-            <SharePanel comparisonId={cmp.id} hasVideo={Boolean(cmp.query.video_url && cmp.match.video_url)} />
-          </section>
+          {cmp.is_owner !== false ? (
+            <section className="section">
+              <SharePanel comparisonId={cmp.id} hasVideo={Boolean(cmp.query.video_url && cmp.match.video_url)} />
+            </section>
+          ) : (
+            <p className="muted section">Notes you pin here appear in the batter&apos;s library. Only the batter can share review links.</p>
+          )}
         </>
       )}
     </main>
