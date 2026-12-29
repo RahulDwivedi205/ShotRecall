@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .db import init_db
-from .routers import auth, clips, comparisons, media, meta, review, search, sessions
+from .routers import auth, clips, comparisons, media, meta, pilot, review, search, sessions
 
 
 @asynccontextmanager
@@ -21,5 +21,5 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-for r in (auth, sessions, clips, media, search, comparisons, review, meta):
+for r in (auth, sessions, clips, media, search, comparisons, review, pilot, meta):
     app.include_router(r.router)
