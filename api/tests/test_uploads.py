@@ -75,3 +75,27 @@ def test_deleting_a_clip_removes_its_derived_data(client):
     assert client.delete(f"/clips/{match}", headers=h).status_code == 204
     assert not get_storage().exists(pose_key)
     assert client.get(f"/comparisons/{cid}", headers=h).status_code == 404
+
+
+def test_clip_with_hidden_wrists_is_rejected_with_a_reason(client, monkeypatch):
+    """Milestone 03: a missing pose must end as 'rejected' with advice, not as a crash."""
+    import numpy as np
+    from shotrecall_api import pose
+    from shotrecall_ml import synthetic
+
+    tracks, metas = synthetic.generate(seed=7, players=1, sessions=1)
+    track = tracks[metas[0].clip_id].copy()
+    track[:, [5, 6], 2] = 0.0  # both wrists never visible
+    monkeypatch.setattr(pose, "extract", lambda *_a, **_k: (track, 30.0, 16 / 9))
+    monkeypatch.setattr(pose, "ensure_model", lambda d: d)
+    monkeypatch.setattr(pose, "transcode", lambda s, d: False)
+
+    h = _user(client, "upload4@example.com")
+    sid = _session(client, h)
+    data = b"pretend this is a side-on clip"
+    r = client.post(f"/sessions/{sid}/clips", headers=h, json={
+        "title": "Hidden", "sha256": hashlib.sha256(data).hexdigest(), "size_bytes": len(data)}).json()
+    clip = client.put(r["upload_url"].replace("http://localhost:8000", ""), content=data).json()
+    assert clip["status"] == "rejected"
+    assert "wrist" in clip["error"] and "side-on" in clip["error"]
+    assert np.isfinite(clip["quality"]["visibility"]["l_wrist"])
