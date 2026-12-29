@@ -1,0 +1,13 @@
+# Only the API is deployed from the repository root; the web app deploys from web/.
+web
+.venv
+data
+infra
+.github
+docs/screenshots
+ml/tests
+api/tests
+**/__pycache__
+.env*
+.vercel
+*.db

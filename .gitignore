@@ -13,3 +13,5 @@ web/next-env.d.ts
 ml/.cache/
 web/AGENTS.md
 *.tsbuildinfo
+.vercel
+.env*

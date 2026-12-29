@@ -43,6 +43,12 @@ export default function SearchPage() {
   }, [user, id]);
 
   async function feedback(r: SearchResult, label: "irrelevant" | "useful") {
+    // Respond immediately; the re-ranked list follows once the server has it.
+    if (label === "irrelevant") {
+      setData((d) => d && { ...d, results: d.results.filter((x) => x.clip.id !== r.clip.id) });
+    } else {
+      setData((d) => d && { ...d, results: d.results.map((x) => (x.clip.id === r.clip.id ? { ...x, marked_useful: true } : x)) });
+    }
     await api("/feedback", { method: "POST", body: JSON.stringify({ query_clip_id: id, match_clip_id: r.clip.id, label, method }) });
     if (label === "irrelevant") setHidden((h) => [...h, r]);
     search();

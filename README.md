@@ -77,7 +77,7 @@ python -m shotrecall_api.worker &
 cd web && npm install && npm run dev
 ```
 
-Open <http://localhost:3000> and click **Open the demo**. SQLite is the default database. Set `SHOTRECALL_DATABASE_URL` to use Postgres.
+Open <http://localhost:3000> and click **Open the demo**. Or try the hosted version at <https://shotrecall-web.vercel.app>. SQLite is the default database. Set `SHOTRECALL_DATABASE_URL` to use Postgres.
 
 With Docker (Postgres, API, worker and web):
 
@@ -87,6 +87,24 @@ docker compose -f infra/compose.yaml exec api python -m shotrecall_api.seed
 ```
 
 The container image includes FFmpeg and MediaPipe. Real uploads are transcoded, pose-extracted and quality-gated in the worker.
+
+## Deployed on Vercel
+
+| | URL | Vercel project |
+|---|---|---|
+| Web app | <https://shotrecall-web.vercel.app> | `shotrecall-web` (root `web/`, Next.js) |
+| API | <https://shotrecall-api.vercel.app> | `shotrecall-api` (repo root, `vercel_app.py`, Python) |
+
+The API runs in **serverless mode**: Postgres on Neon (Vercel Marketplace, free plan) holds both the data and the pose tracks, because functions have no persistent disk. Indexing new videos needs FFmpeg, MediaPipe and a worker, which don't fit in a serverless function, so uploads are switched off there and the library says so. Everything else runs exactly as it does locally.
+
+Environment variables: `SHOTRECALL_SECRET_KEY` (required: the API refuses to start on Vercel without it), `SHOTRECALL_WEB_ORIGIN`, `SHOTRECALL_PUBLIC_API_URL` and `DATABASE_URL` (set by the Neon integration) on the API project, and `NEXT_PUBLIC_API_URL` on the web project.
+
+```bash
+npx vercel deploy --prod                 # API, from the repository root
+cd web && npx vercel deploy --prod       # web app
+# (re)seed the hosted demo: pull the env, then
+SHOTRECALL_DATABASE_URL=$DATABASE_URL SHOTRECALL_STORAGE_BACKEND=database python -m shotrecall_api.seed
+```
 
 ## Command line
 
@@ -99,7 +117,7 @@ python -m shotrecall_ml.cli eval                           # full protocol -> do
 ## Tests
 
 ```bash
-pytest -q ml/tests api/tests    # 42 tests: normalisation, DTW, events, search, uploads, links, deletion, retraining, pilot
+pytest -q ml/tests api/tests    # 46 tests: normalisation, DTW, events, search, uploads, links, deletion, retraining, pilot
 cd web && npm run build         # type-check and build
 ```
 
