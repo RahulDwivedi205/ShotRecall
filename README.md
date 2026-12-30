@@ -1,12 +1,18 @@
 # ShotRecall
 
+[![ci](https://github.com/RahulDwivedi205/ShotRecall/actions/workflows/ci.yml/badge.svg)](https://github.com/RahulDwivedi205/ShotRecall/actions/workflows/ci.yml)
+
 **Pick a shot. Find your five closest swings.**
 
 A search engine for cricket practice videos. A batter picks one clip, ShotRecall finds the most similar movements from earlier sessions, and the batter sends a synchronised comparison to a coach.
 
-> The demo account uses **synthetic pose tracks**, not real players. The pipeline also accepts real side-on phone video (MediaPipe pose extraction). See [the evaluation](docs/evaluation/results.md) and [what changed from the brief](docs/brief-review.md).
+**[Live demo → shotrecall-web.vercel.app](https://shotrecall-web.vercel.app)**: one click, no sign-up. Try it as a batter or as a coach.
 
-![Compare two swings, synced at the front-foot landing](docs/screenshots/3-compare.png)
+![Open the demo, see the five closest swings, compare two synced at the foot plant](docs/demo.gif)
+
+> **About the data.** Search quality is **evaluated on synthetic data**: 180 generated pose tracks from 5 batters with known ground truth, which is also what the demo shows. It was then **smoke-tested on 7 real nets clips** from a phone. That exposed four problems the synthetic data never had, which are now fixed ([docs/real-clips.md](docs/real-clips.md)). Accuracy on real players isn't measured yet; that is what [the pilot](docs/pilot.md) is for. See also [the evaluation](docs/evaluation/results.md) and [what changed from the brief](docs/brief-review.md).
+
+**Stack:** Python · FastAPI · MediaPipe (server and in-browser WebAssembly) · NumPy DTW · SQLAlchemy · PostgreSQL (Neon) · Next.js 16 · React 19 · TypeScript · Vercel Blob · GitHub Actions
 
 ## The 45-second demo
 
@@ -14,9 +20,9 @@ A search engine for cricket practice videos. A batter picks one clip, ShotRecall
 2. **Compare two swings.** Scrub both together, synced at the front-foot landing (motion sync, using DTW). Switch to *real time* to see whether the tempo changed. If the sync is off, correct it frame by frame.
 3. **Close the loop.** Mark a match as not relevant, pin a note to a frame, then open the read-only review link as a teammate.
 
-| Five closest swings | Read-only review link | Library |
+| Compare, synced at the foot plant | Five closest swings | Coach's players |
 |---|---|---|
-| ![Search](docs/screenshots/2-search.png) | ![Review](docs/screenshots/4-review.png) | ![Library](docs/screenshots/7-library.png) |
+| ![Compare](docs/screenshots/3-compare.png) | ![Search](docs/screenshots/2-search.png) | ![Coach dashboard](docs/screenshots/8-coach.png) |
 
 ## How it searches
 
